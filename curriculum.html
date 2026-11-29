@@ -1,0 +1,2986 @@
+<title>TypeScript Todoハンズオン</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+/* Layout: 左に進捗付きの目次（sticky）、右に章ごとのワークブック。スマホでは目次が上に積まれる */
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --fg: #18212e;
+  --muted: #5a6677;
+  --line: #dde3eb;
+  --accent: #2756c2;
+  --accent-soft: #e7eefc;
+  --fe: #b8520f;
+  --fe-soft: #fdf0e6;
+  --be: #0d7468;
+  --be-soft: #e3f5f2;
+  --db: #6a4bc0;
+  --db-soft: #efeafb;
+  --warn: #b42318;
+  --warn-soft: #fdecea;
+  --code-bg: #111a27;
+  --code-fg: #dce5f1;
+  --code-muted: #7f8ea3;
+  --code-str: #9fd8a8;
+  --code-kw: #8fb4ff;
+  --code-line: #223047;
+  --font-display: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e131a; --surface: #151c26; --fg: #e3e9f1; --muted: #98a5b7; --line: #263142;
+    --accent: #84a6ff; --accent-soft: #1b2847;
+    --fe: #f59a5a; --fe-soft: #33221a; --be: #4fd1bf; --be-soft: #13302c; --db: #b29cff; --db-soft: #251f3d;
+    --warn: #ff8a80; --warn-soft: #3a1c1c;
+    --code-bg: #0a0f16; --code-fg: #dce5f1; --code-muted: #7a889c; --code-str: #9fd8a8; --code-kw: #8fb4ff; --code-line: #1d2838;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e131a; --surface: #151c26; --fg: #e3e9f1; --muted: #98a5b7; --line: #263142;
+  --accent: #84a6ff; --accent-soft: #1b2847;
+  --fe: #f59a5a; --fe-soft: #33221a; --be: #4fd1bf; --be-soft: #13302c; --db: #b29cff; --db-soft: #251f3d;
+  --warn: #ff8a80; --warn-soft: #3a1c1c;
+  --code-bg: #0a0f16; --code-fg: #dce5f1; --code-muted: #7a889c; --code-str: #9fd8a8; --code-kw: #8fb4ff; --code-line: #1d2838;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.85;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.4; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.88em; }
+:not(pre) > code {
+  background: var(--accent-soft); color: var(--fg);
+  padding: 0.1em 0.4em; border-radius: 4px; overflow-wrap: anywhere;
+}
+
+/* ---------- Hero ---------- */
+.hero { max-width: 1180px; margin: 0 auto; padding-block: 48px 32px; display: grid; gap: 20px; }
+.eyebrow {
+  font-size: 13px; letter-spacing: 0.08em; color: var(--muted); font-weight: 500;
+  display: flex; flex-wrap: wrap; gap: 6px 14px;
+}
+.hero h1 { font-size: clamp(30px, 5vw, 48px); font-weight: 900; letter-spacing: 0.01em; }
+.hero h1 .ts { color: var(--accent); }
+.hero .lead { max-width: 62ch; color: var(--muted); font-size: 17px; }
+.stack { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font-size: 13px; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.chip .fe { background: var(--fe); } .chip .be { background: var(--be); } .chip .db { background: var(--db); } .chip .ts { background: var(--accent); }
+
+/* ---------- Layout ---------- */
+.layout {
+  max-width: 1180px; margin: 0 auto; padding-block: 0 80px;
+  display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 48px; align-items: start;
+}
+.toc {
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px);
+  max-height: calc(100vh - 32px); overflow-y: auto;
+  display: grid; gap: 14px; padding-block: 4px 16px;
+}
+.toc-title { font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: 0.06em; color: var(--muted); }
+.progress { display: grid; gap: 6px; }
+.progress-bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.progress-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.progress-text { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.toc a {
+  display: grid; grid-template-columns: 26px 1fr auto; gap: 6px; align-items: baseline;
+  padding: 6px 8px; border-radius: 6px; text-decoration: none; color: var(--fg); font-size: 14px; line-height: 1.5;
+}
+.toc a:hover { background: var(--surface); }
+.toc .num { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.toc .mins { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.toc a.is-done .num { color: var(--be); }
+.toc a.is-done .label { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+/* 今読んでいる章 */
+.toc a { transition: background-color .2s, color .2s; }
+.toc a.is-current { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.toc a.is-current .num,
+.toc a.is-current .mins { color: var(--accent); }
+.toc a.is-current .label { color: var(--accent); text-decoration: none; }
+.toc a.is-current .label::after { content: "読んでいる章"; display: block; font-size: 11px; font-weight: 500; letter-spacing: 0.04em; }
+@media (prefers-reduced-motion: reduce) { .toc a { transition: none; } }
+
+/* ---------- Chapters ---------- */
+main { min-width: 0; display: grid; gap: 72px; }
+.chapter { display: grid; gap: 22px; min-width: 0; }
+.ch-head { display: grid; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.ch-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); align-items: center; }
+.ch-num { font-family: var(--font-mono); font-weight: 600; color: var(--accent); letter-spacing: 0.04em; }
+.ch-head h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 900; }
+.goal { display: grid; gap: 6px; }
+.goal h3 { font-size: 14px; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+.goal ul { margin: 0; padding-left: 1.2em; }
+.chapter > p, .chapter > ul, .chapter > ol, .section > p, .section > ul { max-width: 70ch; }
+.chapter ul, .chapter ol { margin: 0; padding-left: 1.3em; }
+.chapter li + li { margin-top: 4px; }
+.section { display: grid; gap: 14px; min-width: 0; }
+.section h3 { font-size: 20px; font-weight: 700; }
+.section h4 { font-size: 16px; font-weight: 700; }
+
+/* Notes */
+.note { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; max-width: 76ch; min-width: 0; }
+.note-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; justify-self: start; padding: 1px 8px; border-radius: 4px; }
+.note.java .note-label { background: var(--fe-soft); color: var(--fe); }
+.note.tip .note-label { background: var(--accent-soft); color: var(--accent); }
+.note.ts { border-color: var(--accent); }
+.note.ts .note-label { background: var(--accent); color: var(--surface); }
+.note.warn .note-label { background: var(--warn-soft); color: var(--warn); }
+.note.check .note-label { background: var(--be-soft); color: var(--be); }
+.note ul { margin: 0; padding-left: 1.2em; }
+
+/* Test tag on steps */
+.tag-test {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+  padding: 0 7px; border-radius: 4px; background: var(--be); color: var(--surface);
+  margin-right: 8px; vertical-align: 2px; line-height: 1.7;
+}
+
+/* Code */
+.code { margin: 0; border-radius: 10px; background: var(--code-bg); overflow: hidden; min-width: 0; }
+.code-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 7px 10px 7px 14px; border-bottom: 1px solid var(--code-line);
+  font-family: var(--font-mono); font-size: 12px; color: var(--code-muted);
+}
+.code-head .file { color: var(--code-fg); overflow-wrap: anywhere; }
+.copy-btn {
+  font: inherit; font-size: 12px; color: var(--code-fg); background: transparent;
+  border: 1px solid var(--code-line); border-radius: 6px; padding: 2px 10px; cursor: pointer; flex: none;
+}
+.copy-btn:hover { border-color: var(--code-muted); }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; }
+.code pre code { font-family: var(--font-mono); font-size: 13.5px; line-height: 1.7; color: var(--code-fg); white-space: pre; tab-size: 2; }
+.t-c { color: var(--code-muted); font-style: italic; }
+.t-s { color: var(--code-str); }
+.t-k { color: var(--code-kw); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.6; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--muted); background: var(--bg); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+
+/* Steps */
+.steps { list-style: none; padding: 0 !important; margin: 0; display: grid; gap: 18px; counter-reset: step; }
+.steps > li { counter-increment: step; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 12px; margin: 0 !important; }
+.steps > li::before {
+  content: counter(step); grid-row: span 14; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+  background: var(--accent-soft); color: var(--accent); margin-top: 2px;
+}
+.steps > li > * { min-width: 0; }
+.steps > li > * + * { margin-top: 8px; }
+.steps strong.step-title { font-weight: 700; }
+
+/* Architecture diagram */
+.arch { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; gap: 10px; }
+.node { border-radius: 10px; padding: 14px; display: grid; gap: 4px; align-content: start; border: 1px solid var(--line); background: var(--surface); }
+.node .role { font-size: 12px; letter-spacing: 0.06em; font-weight: 700; }
+.node .name { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+.node .detail { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.node .port { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.node.fe { background: var(--fe-soft); border-color: transparent; } .node.fe .role { color: var(--fe); }
+.node.be { background: var(--be-soft); border-color: transparent; } .node.be .role { color: var(--be); }
+.node.db { background: var(--db-soft); border-color: transparent; } .node.db .role { color: var(--db); }
+.link { display: grid; place-items: center; align-content: center; gap: 2px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-align: center; }
+.link .arrow { font-size: 18px; color: var(--muted); line-height: 1; }
+
+/* Decision */
+.decision { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.option { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--surface); display: grid; gap: 8px; align-content: start; }
+.option.pick { border: 2px solid var(--accent); }
+.option h4 { font-size: 16px; }
+.option .desc { font-size: 14px; }
+.badge { justify-self: start; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 4px; background: var(--accent); color: var(--surface); }
+.badge.alt { background: var(--line); color: var(--muted); }
+.option ul { margin: 0; padding-left: 1.2em; font-size: 14px; }
+.option .pros-cons { display: grid; gap: 6px; }
+.option .k { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
+
+/* Done toggle */
+.done-row { display: flex; justify-content: flex-end; }
+.done-toggle {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500;
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: 999px; cursor: pointer; color: var(--fg);
+}
+.done-toggle input { width: 16px; height: 16px; accent-color: var(--be); margin: 0; }
+.done-toggle:has(input:checked) { border-color: var(--be); color: var(--be); }
+.small-muted { color: var(--muted); font-size: 14px; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .toc { position: static; max-height: none; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 14px; }
+  .toc ol { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+@media (max-width: 760px) {
+  .arch { grid-template-columns: minmax(0, 1fr); }
+  .link { grid-auto-flow: column; gap: 8px; padding-block: 2px; }
+  .link .arrow { transform: rotate(90deg); }
+  .decision { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-block: 32px 24px; }
+  main { gap: 56px; }
+}
+</style>
+
+<header class="hero">
+  <div class="eyebrow"><span>ハンズオン教材</span><span>全10章＋付録</span><span>目安 約11時間</span><span>2026年11月版</span></div>
+  <h1><span class="ts">TypeScript</span>でつくる<br>Todoアプリ「yarukoto」</h1>
+  <p class="lead">フロントエンドもバックエンドもTypeScriptで書き、PostgreSQLにデータを保存するTodoアプリ「yarukoto」を一から作って、Cloudflareで公開するところまで進めます。機能を作るたびにテストを書き、動くことを確かめながら進みます。TypeScriptの文法は、そのコードが出てきた場所で学びます。</p>
+  <div class="stack">
+    <span class="chip"><i class="ts"></i>TypeScript</span>
+    <span class="chip"><i class="fe"></i>React + Vite</span>
+    <span class="chip"><i class="be"></i>Hono（Node.js）</span>
+    <span class="chip"><i class="be"></i>Zod</span>
+    <span class="chip"><i class="db"></i>Drizzle ORM</span>
+    <span class="chip"><i class="db"></i>PostgreSQL 18</span>
+    <span class="chip"><i class="ts"></i>Vitest</span>
+    <span class="chip"><i class="be"></i>Cloudflare Workers</span>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <div class="toc-title">目次と進捗</div>
+    <div class="progress">
+      <div class="progress-bar"><span id="progress-fill"></span></div>
+      <div class="progress-text" id="progress-text">0 / 11 完了</div>
+    </div>
+    <ol>
+      <li><a href="#ch0" data-ch="ch0"><span class="num">00</span><span class="label">はじめに・全体像</span><span class="mins">20分</span></a></li>
+      <li><a href="#ch1" data-ch="ch1"><span class="num">01</span><span class="label">開発環境を整える</span><span class="mins">30分</span></a></li>
+      <li><a href="#ch2" data-ch="ch2"><span class="num">02</span><span class="label">PostgreSQLを準備する</span><span class="mins">30分</span></a></li>
+      <li><a href="#ch3" data-ch="ch3"><span class="num">03</span><span class="label">Honoでサーバーを立てる</span><span class="mins">60分</span></a></li>
+      <li><a href="#ch4" data-ch="ch4"><span class="num">04</span><span class="label">DrizzleでDBとつなぐ</span><span class="mins">85分</span></a></li>
+      <li><a href="#ch5" data-ch="ch5"><span class="num">05</span><span class="label">Todo APIをつくる</span><span class="mins">110分</span></a></li>
+      <li><a href="#ch6" data-ch="ch6"><span class="num">06</span><span class="label">Reactで画面をつくる</span><span class="mins">95分</span></a></li>
+      <li><a href="#ch7" data-ch="ch7"><span class="num">07</span><span class="label">画面とAPIをつなぐ</span><span class="mins">80分</span></a></li>
+      <li><a href="#ch8" data-ch="ch8"><span class="num">08</span><span class="label">編集機能と仕上げ</span><span class="mins">75分</span></a></li>
+      <li><a href="#ch9" data-ch="ch9"><span class="num">09</span><span class="label">Cloudflareで公開する</span><span class="mins">95分</span></a></li>
+      <li><a href="#appendix" data-ch="appendix"><span class="num">付録</span><span class="label">トラブルシューティング</span><span class="mins"></span></a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+<!-- ============ CH0 ============ -->
+<section class="chapter" id="ch0">
+  <div class="ch-head">
+    <div class="ch-meta"><span class="ch-num">CHAPTER 00</span><span>目安 20分</span></div>
+    <h2>はじめに・全体像</h2>
+  </div>
+
+  <div class="goal">
+    <h3>この章のゴール</h3>
+    <ul>
+      <li>完成するyarukotoと、3つの層（画面・API・DB）の役割がわかる</li>
+      <li>テストを書きながら進める流れと、最後にできあがるフォルダ構成がわかる</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h3>完成するアプリ</h3>
+    <p>アプリの名前は <strong>yarukoto</strong>（やること）です。フォルダ名・データベース名・公開URLにもこの名前を使います。</p>
+    <ul>
+      <li>Todoの追加・一覧表示・完了／未完了の切り替え・削除</li>
+      <li>タイトルの編集（ダブルクリック）</li>
+      <li>「すべて／未完了／完了」の絞り込みと、残り件数の表示</li>
+      <li>データはPostgreSQLに保存され、ブラウザを閉じても消えない</li>
+      <li>APIと画面の主な動きは、自動テストで確かめられる</li>
+      <li>Cloudflare Workersで公開し、インターネットから使える</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h3>アーキテクチャ（開発中）</h3>
+    <div class="arch" role="img" aria-label="ブラウザのReactアプリが /api 経由でHonoのAPIサーバーに通信し、APIサーバーはDrizzle ORMでPostgreSQLに接続する">
+      <div class="node fe">
+        <span class="role">FRONTEND</span>
+        <span class="name">React + Vite</span>
+        <span class="detail">画面の表示とユーザー操作。ブラウザで動く。</span>
+        <span class="port">localhost:5173</span>
+      </div>
+      <div class="link"><span>HTTP / JSON</span><span class="arrow">→</span><span>/api/todos</span></div>
+      <div class="node be">
+        <span class="role">BACKEND</span>
+        <span class="name">Hono（Node.js）</span>
+        <span class="detail">REST API。Zodで入力をチェックし、DrizzleでDBを操作する。</span>
+        <span class="port">localhost:3000</span>
+      </div>
+      <div class="link"><span>SQL</span><span class="arrow">→</span><span>Drizzle</span></div>
+      <div class="node db">
+        <span class="role">DATABASE</span>
+        <span class="name">PostgreSQL 18</span>
+        <span class="detail">Todoを保存する。開発用の <code>yarukoto</code> と、テスト用の <code>yarukoto_test</code> の2つのDBを使う。</span>
+        <span class="port">localhost:5432</span>
+      </div>
+    </div>
+    <p class="small-muted">公開するとき（第9章）は、画面とAPIを1つのCloudflare Workerにまとめ、DBをクラウドのPostgreSQLに置き換えます。</p>
+  </div>
+
+  <div class="section">
+    <h3>テストを書きながら進める</h3>
+    <p>各章では、機能を作ったらすぐにテストを書き、<code>npm test</code> で動くことを確かめてから次へ進みます。手順のうち <span class="tag-test">テスト</span> の付いたものがテストを書く手順です。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>テストの種類</th><th>テストする対象</th><th>使う道具</th><th>始まる章</th><th>Javaで近いもの</th></tr></thead>
+        <tbody>
+          <tr><td>APIのテスト</td><td><code>/api/todos</code> などのレスポンス</td><td>Vitest ＋ Honoの <code>app.request()</code></td><td>第3章</td><td>JUnit ＋ MockMvc</td></tr>
+          <tr><td>DBを使うテスト</td><td>テーブルへの読み書き、APIとDBの組み合わせ</td><td>Vitest ＋ テスト用DB</td><td>第4章</td><td><code>@SpringBootTest</code> ＋ テスト用DB</td></tr>
+          <tr><td>画面のテスト</td><td>ボタンを押したときの動きなど</td><td>Vitest ＋ React Testing Library</td><td>第6章</td><td>Selenium（役割として）</td></tr>
+          <tr><td>ロジックのテスト</td><td>絞り込みなどの関数</td><td>Vitest</td><td>第7章</td><td>JUnit</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>ReactとNext.jsについて</h3>
+    <p>Next.jsは「Reactの上に作られたフレームワーク」なので、Next.jsを使えば自動的にReactも使うことになります。両方を別々に使う必要はありません。実際の選択肢は次の2つです。</p>
+    <div class="decision">
+      <div class="option pick">
+        <span class="badge">yarukotoで採用</span>
+        <h4>A. React（Vite） ＋ Hono のAPIサーバー</h4>
+        <p class="desc">画面とAPIを別々のプロジェクトに分ける構成。</p>
+        <div class="pros-cons">
+          <span class="k">よいところ</span>
+          <ul>
+            <li>「どのコードがブラウザで動き、どれがサーバーで動くか」がはっきりする</li>
+            <li>HTTP・REST・JSONといったWebの基本が身につく</li>
+            <li>画面とAPIを別々にテストしやすい</li>
+          </ul>
+          <span class="k">気になるところ</span>
+          <ul><li>プロジェクトが2つになり、起動するものが増える</li></ul>
+        </div>
+      </div>
+      <div class="option">
+        <span class="badge alt">参考</span>
+        <h4>B. Next.js だけでフルスタック</h4>
+        <p class="desc">画面もAPIも1つのNext.jsプロジェクトに入れる構成。</p>
+        <div class="pros-cons">
+          <span class="k">よいところ</span>
+          <ul>
+            <li>1つのプロジェクトで完結する</li>
+            <li>Server ActionsでAPIを書かずにDB操作もできる</li>
+          </ul>
+          <span class="k">気になるところ</span>
+          <ul><li>Server ComponentsとClient Componentsの区別など独自のルールが多く、初学者は混乱しやすい</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>技術スタック</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>役割</th><th>使うもの</th><th>ひとことで</th><th>Javaで近いもの</th></tr></thead>
+        <tbody>
+          <tr><td>言語</td><td>TypeScript</td><td>型が付いたJavaScript</td><td>Java</td></tr>
+          <tr><td>実行環境</td><td>Node.js / tsx</td><td>サーバーでJSを動かす／TSを直接実行</td><td>JVM</td></tr>
+          <tr><td>画面</td><td>React + Vite</td><td>画面を部品（コンポーネント）で組む</td><td>Thymeleaf（役割として）</td></tr>
+          <tr><td>APIサーバー</td><td>Hono</td><td>軽量で型に強いWebフレームワーク</td><td>Spring Web</td></tr>
+          <tr><td>入力チェック</td><td>Zod</td><td>スキーマで値を検証し、型も得られる</td><td>Bean Validation</td></tr>
+          <tr><td>ORM</td><td>Drizzle ORM</td><td>TSでテーブルを定義、SQLに近い書き味</td><td>JPA / MyBatis</td></tr>
+          <tr><td>DB</td><td>PostgreSQL 18</td><td>定番のリレーショナルDB（Homebrewでインストール）</td><td>同じ</td></tr>
+          <tr><td>テスト</td><td>Vitest / React Testing Library</td><td>テストの実行と、画面の操作の再現</td><td>JUnit / AssertJ / Mockito</td></tr>
+          <tr><td>公開先</td><td>Cloudflare Workers</td><td>画面とAPIを世界中のサーバーで動かす</td><td>アプリケーションサーバー</td></tr>
+          <tr><td>パッケージ管理</td><td>npm</td><td>ライブラリの追加とスクリプト実行</td><td>Maven / Gradle</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>完成時のフォルダ構成</h3>
+    <script type="text/plain" class="code" data-lang="text" data-file="yarukoto/">
+yarukoto/
+├── .gitignore
+├── backend/                       # Hono のAPIサーバー
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── vitest.config.ts           # テストの設定（テスト用DBを使う）
+│   ├── drizzle.config.ts
+│   ├── wrangler.jsonc             # Cloudflareの設定（第9章）
+│   ├── {dot}env                       # DB接続文字列（Gitに入れない）
+│   ├── drizzle/                   # 自動生成されるマイグレーションSQL
+│   └── src/
+│       ├── app.ts                 # アプリ本体
+│       ├── app.test.ts            # テスト：/api/health
+│       ├── index.ts               # ローカル（Node.js）用の入口
+│       ├── worker.ts              # Cloudflare用の入口（第9章）
+│       ├── env.ts                 # Honoで使う型（第9章）
+│       ├── db/
+│       │   ├── index.ts           # DB接続
+│       │   ├── schema.ts          # テーブル定義
+│       │   └── db.test.ts         # テスト：テーブルの読み書き
+│       ├── routes/
+│       │   ├── todos.ts           # /api/todos のルート
+│       │   └── todos.test.ts      # テスト：Todo API
+│       └── test/
+│           └── testApp.ts         # テスト用のアプリ（第9章）
+└── frontend/                      # React + Vite
+    ├── vite.config.ts
+    ├── vitest.config.ts           # テストの設定（ブラウザの代わりにjsdom）
+    └── src/
+        ├── App.tsx
+        ├── App.css
+        ├── api.ts                 # API呼び出しをまとめる
+        ├── types.ts               # 型定義
+        ├── filterTodos.ts         # 絞り込みの処理
+        ├── filterTodos.test.ts    # テスト：絞り込み
+        ├── test/
+        │   └── setup.ts           # テストの共通準備
+        └── components/
+            ├── TodoForm.tsx
+            ├── TodoForm.test.tsx  # テスト：入力フォーム
+            ├── TodoItem.tsx
+            └── TodoItem.test.tsx  # テスト：1件分の表示と操作
+</script>
+  </div>
+
+  <aside class="note tip">
+    <span class="note-label">進め方のコツ</span>
+    <ul>
+      <li><strong>TypeScriptのポイント</strong>の囲みは、yarukotoのコードに初めて出てきた文法の解説です。コードを書いたあとに読むと理解しやすくなります。</li>
+      <li>テストが失敗したら、まずエラーメッセージの <code>Expected</code>（期待した値）と <code>Received</code>（実際の値）を見比べましょう。</li>
+      <li>コードはまず自分で打ってみて、詰まったらコピーボタンを使いましょう。打つことで型やエラーに慣れます。</li>
+      <li>各章の終わりにある「この章を完了にする」を押すと、目次に進捗が記録されます（このブラウザにだけ保存）。</li>
+      <li>エラーが出たら、まず<a href="#appendix">付録のトラブルシューティング</a>を見てください。</li>
+    </ul>
+  </aside>
+  <div class="done-row"><label class="done-toggle"><input type="checkbox" id="done-ch0" data-ch="ch0">この章を完了にする</label></div>
+</section>
+
+<!-- ============ CH1 ============ -->
+<section class="chapter" id="ch1">
+  <div class="ch-head">
+    <div class="ch-meta"><span class="ch-num">CHAPTER 01</span><span>目安 30分</span></div>
+    <h2>開発環境を整える</h2>
+  </div>
+  <div class="goal">
+    <h3>この章のゴール</h3>
+    <ul>
+      <li>Node.js・Homebrew・VS Codeが使える状態にする</li>
+      <li>yarukotoの作業フォルダを作り、Gitで管理する</li>
+    </ul>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <strong class="step-title">Node.js（LTS版）をインストール</strong>
+      <p><a href="https://nodejs.org/" target="_blank" rel="noopener">nodejs.org</a> から「LTS」と書かれた版をインストールします。LTSは長期サポート版で、偶数バージョン（v24、v26など）です。Homebrewを使っている場合は <code>brew install node</code> でも構いません。</p>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル">
+node -v   # v24.x.x や v26.x.x と表示されればOK
+npm -v
+</script>
+    </li>
+    <li>
+      <strong class="step-title">Homebrewを用意する</strong>
+      <p>第2章で、PostgreSQLをMacのパッケージ管理ツール <a href="https://brew.sh/" target="_blank" rel="noopener">Homebrew</a> でインストールします。入っていない場合は、公式サイトに書かれたコマンドでインストールしておきます。</p>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル">
+brew -v   # Homebrew 4.x.x のように表示されればOK
+</script>
+    </li>
+    <li>
+      <strong class="step-title">VS Codeと拡張機能</strong>
+      <p>VS Codeは最初からTypeScriptに対応しています。あると便利な拡張機能は次の3つです。</p>
+      <ul>
+        <li><strong>ESLint</strong>：書き方の問題を指摘してくれる</li>
+        <li><strong>Prettier</strong>：コードを自動で整形してくれる</li>
+        <li><strong>Vitest</strong>：エディタの横からテストを実行・確認できる（なくても進められます）</li>
+      </ul>
+    </li>
+    <li>
+      <strong class="step-title">作業フォルダを作ってGitを初期化</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル">
+mkdir yarukoto
+cd yarukoto
+git init
+code .   # VS Codeで開く（code コマンドが使える場合）
+</script>
+      <p>続けて、Gitに入れたくないファイルを <code>.gitignore</code> に書きます。<code>&#46;env</code> にはDBのパスワードが入るので、必ず除外します。</p>
+      <script type="text/plain" class="code" data-lang="text" data-file="yarukoto/.gitignore">
+node_modules/
+dist/
+{dot}env
+</script>
+    </li>
+  </ol>
+
+  <aside class="note check">
+    <span class="note-label">確認ポイント</span>
+    <p><code>node -v</code>・<code>brew -v</code> が両方表示され、<code>yarukoto</code> フォルダに <code>.gitignore</code> があればこの章はクリアです。</p>
+  </aside>
+  <div class="done-row"><label class="done-toggle"><input type="checkbox" id="done-ch1" data-ch="ch1">この章を完了にする</label></div>
+</section>
+
+<!-- ============ CH2 ============ -->
+<section class="chapter" id="ch2">
+  <div class="ch-head">
+    <div class="ch-meta"><span class="ch-num">CHAPTER 02</span><span>目安 30分</span></div>
+    <h2>PostgreSQLを準備する</h2>
+  </div>
+  <div class="goal">
+    <h3>この章のゴール</h3>
+    <ul>
+      <li>HomebrewでPostgreSQL 18をインストールし、起動・停止できる</li>
+      <li>yarukoto用のユーザーと、開発用・テスト用の2つのデータベースを作る</li>
+    </ul>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <strong class="step-title">PostgreSQL 18をインストール</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル">
+brew install postgresql@18
+</script>
+      <p>インストールと同時に、データを保存するフォルダ（<code>/opt/homebrew/var/postgresql@18</code>）も作られます。</p>
+    </li>
+    <li>
+      <strong class="step-title">psql コマンドを使えるようにする</strong>
+      <p>Homebrewのバージョン付きPostgreSQL（<code>postgresql@18</code>）は、ほかのバージョンとぶつからないよう、コマンドが自動では使えるようになりません（keg-only と呼ばれます）。シェルの設定ファイルにPATHを追記します。</p>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル">
+echo 'export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+psql --version   # psql (PostgreSQL) 18.x と表示されればOK
+</script>
+      <aside class="note warn">
+        <span class="note-label">注意</span>
+        <p>前に別のバージョンのPostgreSQLを入れていた場合は、設定ファイルに古いバージョンのPATHが残っていないか確認し、18に書き換えます。古いバージョンが動いていると5432番ポートを取り合うので、<code>brew services list</code> で確認して止めておきましょう。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">起動して状態を確認</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル">
+brew services start postgresql@18   # 起動（Macへのログイン時にも自動で起動する）
+brew services list                  # postgresql@18 が started になっていればOK
+</script>
+    </li>
+    <li>
+      <strong class="step-title">yarukoto用のユーザーとDBを作る</strong>
+      <p>Homebrewでインストールすると、Macのユーザー名と同じ名前の管理者ユーザーが自動で作られます。まずはその管理者で、最初からある <code>postgres</code> というDBに入ります。</p>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル">
+psql postgres
+</script>
+      <p><code>postgres=#</code> と表示されたら、yarukoto専用のユーザーと、2つのDBを作って <code>\q</code> で抜けます。</p>
+      <script type="text/plain" class="code" data-lang="sql" data-file="psql（管理者）">
+-- yarukoto用のユーザー（ログインできて、パスワードを持つ）
+CREATE ROLE yarukoto WITH LOGIN PASSWORD 'yarukoto_password';
+
+-- 開発用のDB。持ち主（OWNER）を yarukoto にすると、yarukoto がテーブルを作れる
+CREATE DATABASE yarukoto OWNER yarukoto;
+
+-- テスト用のDB。テストのたびに中身を消すので、開発用とは分けておく
+CREATE DATABASE yarukoto_test OWNER yarukoto;
+</script>
+      <aside class="note tip">
+        <span class="note-label">テスト用DBを分ける理由</span>
+        <p>テストは毎回テーブルを空にしてから動かします。開発用のDBでテストすると、画面で入れたTodoが消えてしまいます。そこで、テスト専用のDB <code>yarukoto_test</code> を用意しておきます。Spring Bootでテスト用のプロファイルに別のDBを設定するのと同じ考え方です。</p>
+      </aside>
+      <aside class="note warn">
+        <span class="note-label">注意</span>
+        <p>パスワードは学習用の例です。本番環境では使わないでください。第4章では、ここで決めたユーザー名・パスワード・DB名を接続情報に書きます。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">yarukotoユーザーで接続できるか確かめる</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル">
+psql -h localhost -U yarukoto -d yarukoto   # パスワードを聞かれたら yarukoto_password
+</script>
+      <p><code>yarukoto=&gt;</code> と表示されたら、次を実行して <code>\q</code> で抜けます。テーブルはまだありません。第4章で、TypeScriptのコードから作ります。</p>
+      <script type="text/plain" class="code" data-lang="sql" data-file="psql（yarukoto）">
+SELECT version();   -- PostgreSQL 18.x と表示される
+\l                  -- DBの一覧。yarukoto と yarukoto_test がある
+</script>
+    </li>
+  </ol>
+
+  <div class="section">
+    <h3>覚えておくコマンド</h3>
+    <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル">
+brew services stop postgresql@18      # 停止（データは残る）
+brew services start postgresql@18     # 起動
+brew services restart postgresql@18   # 再起動
+</script>
+    <p>psqlの便利コマンド：<code>\l</code>（DB一覧）、<code>\dt</code>（テーブル一覧）、<code>\d テーブル名</code>（定義を見る）、<code>\q</code>（終了）。</p>
+  </div>
+
+  <aside class="note check">
+    <span class="note-label">確認ポイント</span>
+    <p><code>psql -h localhost -U yarukoto -d yarukoto</code> で入れて、<code>\l</code> に <code>yarukoto</code> と <code>yarukoto_test</code> が表示されればOKです。以降の章ではPostgreSQLを起動したままにしておきます。</p>
+  </aside>
+  <div class="done-row"><label class="done-toggle"><input type="checkbox" id="done-ch2" data-ch="ch2">この章を完了にする</label></div>
+</section>
+
+<!-- ============ CH3 ============ -->
+<section class="chapter" id="ch3">
+  <div class="ch-head">
+    <div class="ch-meta"><span class="ch-num">CHAPTER 03</span><span>目安 60分</span></div>
+    <h2>Honoでサーバーを立てる</h2>
+  </div>
+  <div class="goal">
+    <h3>この章のゴール</h3>
+    <ul>
+      <li>yarukotoのバックエンド（<code>backend</code>）を作り、<code>GET /api/health</code> でJSONを返す</li>
+      <li>最初のテストを書いて、<code>npm test</code> で動作を確かめる</li>
+      <li>TypeScriptの型チェックの仕組み（<code>tsc</code> と <code>tsx</code> の違い）がわかる</li>
+    </ul>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <strong class="step-title">プロジェクトを作る</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（yarukoto で実行）">
+mkdir backend
+cd backend
+npm init -y
+npm install hono @hono/node-server
+npm install -D typescript tsx @types/node vitest
+</script>
+      <ul>
+        <li><code>hono</code>：Webフレームワーク本体</li>
+        <li><code>@hono/node-server</code>：HonoをNode.jsで動かすためのアダプター</li>
+        <li><code>typescript</code>：型チェックをするコンパイラ <code>tsc</code></li>
+        <li><code>tsx</code>：TypeScriptファイルをそのまま実行するツール</li>
+        <li><code>@types/node</code>：Node.jsの機能の型定義</li>
+        <li><code>vitest</code>：テストを実行するツール（JUnitに相当）</li>
+      </ul>
+    </li>
+    <li>
+      <strong class="step-title"><code>package.json</code> を編集</strong>
+      <p><code>"type": "module"</code> を追加し、<code>scripts</code> を書き換えます（他の項目はそのままでOK）。</p>
+      <script type="text/plain" class="code" data-lang="json" data-file="backend/package.json（抜粋）">
+{
+  "name": "backend",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  }
+}
+</script>
+      <p><code>tsx watch</code> はファイルを保存するたびにサーバーを自動で再起動します。<code>npm test</code> はテストを1回実行し、<code>npm run test:watch</code> は保存するたびにテストを実行し直します。</p>
+    </li>
+    <li>
+      <strong class="step-title"><code>tsconfig.json</code> を作る</strong>
+      <script type="text/plain" class="code" data-lang="json" data-file="backend/tsconfig.json">
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "outDir": "dist",
+    "types": ["node"]
+  },
+  "include": ["src", "drizzle.config.ts", "vitest.config.ts"]
+}
+</script>
+      <p><code>"strict": true</code> は型チェックを厳しくする設定です。最初から有効にしておくと、バグを早く見つけられます。</p>
+    </li>
+    <li>
+      <strong class="step-title">アプリ本体と入口を分けて書く</strong>
+      <p>アプリ本体（<code>app.ts</code>）と、サーバーを起動する入口（<code>index.ts</code>）を別のファイルにします。テストでは、サーバーを起動せずにアプリ本体だけを読み込んで使うためです。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/app.ts">
+import { Hono } from "hono";
+import { logger } from "hono/logger";
+
+export const app = new Hono();
+
+// リクエストごとにログを出すミドルウェア
+app.use(logger());
+
+// c は Context。リクエスト情報の取得やレスポンスの作成に使う
+app.get("/api/health", (c) => {
+  return c.json({ status: "ok" });
+});
+</script>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/index.ts">
+import { serve } from "@hono/node-server";
+import { app } from "./app.js";
+
+serve({ fetch: app.fetch, port: 3000 }, (info) => {
+  console.log(`Server is running on http://localhost:${info.port}`);
+});
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <ul>
+          <li><code>import</code> / <code>export</code>：<code>export</code> を付けたものだけが、ほかのファイルから <code>import</code> できます。Javaの <code>public</code> と <code>import</code> に近い仕組みです。</li>
+          <li><code>const app = ...</code>：再代入できない変数。Javaの <code>final</code> に近く、TypeScriptではまず <code>const</code> を使います（再代入するときだけ <code>let</code>）。</li>
+          <li><code>(c) =&gt; { ... }</code>：<strong>アロー関数</strong>。Javaのラムダ式 <code>c -&gt; { ... }</code> と同じ考え方です。</li>
+          <li><code>`...${info.port}`</code>：バッククォートで囲むと、<code>${ }</code> の中に式を埋め込めます（テンプレートリテラル）。</li>
+          <li>型を1つも書いていませんが、<code>c</code> や <code>info</code> には型が付いています。ライブラリの型定義から<strong>推論</strong>されるためです。VS Codeでマウスを乗せると確認できます。</li>
+        </ul>
+      </aside>
+      <aside class="note warn">
+        <span class="note-label">よくあるつまずき</span>
+        <p>import のパスが <code>./app.js</code> と <strong>.js</strong> で終わっているのは間違いではありません。<code>"module": "NodeNext"</code> では、実行時のファイル名（.js）で書くルールです。TypeScriptが対応する <code>.ts</code> ファイルを自動で見つけてくれます。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">起動して確認</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npm run dev
+</script>
+      <p>別のターミナルを開いて、次を実行します（ブラウザで開いてもOK）。</p>
+      <script type="text/plain" class="code" data-lang="sh" data-file="別のターミナル">
+curl http://localhost:3000/api/health
+# {"status":"ok"} と表示されれば成功
+</script>
+    </li>
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>最初のテストを書く</strong>
+      <p>今 <code>curl</code> で確かめたことを、テストコードにします。テストにしておけば、あとでコードを変えても1コマンドで確かめ直せます。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/app.test.ts">
+import { describe, expect, it } from "vitest";
+import { app } from "./app.js";
+
+describe("GET /api/health", () => {
+  it("200 と { status: 'ok' } を返す", async () => {
+    // サーバーを起動せずに、アプリへ直接リクエストを送る
+    const res = await app.request("/api/health");
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: "ok" });
+  });
+});
+</script>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npm test
+# ✓ src/app.test.ts (1 test) と表示され、passed になれば成功
+</script>
+      <aside class="note java">
+        <span class="note-label">Javaで言うと</span>
+        <ul>
+          <li><code>describe</code> … テストクラス、<code>it</code> … <code>@Test</code> を付けたメソッド</li>
+          <li><code>expect(値).toBe(期待値)</code> … AssertJ の <code>assertThat(値).isEqualTo(期待値)</code>。<code>toBe</code> は数値や文字列、<code>toEqual</code> はオブジェクトの中身の比較に使います</li>
+          <li><code>app.request(...)</code> … Spring の <code>MockMvc</code>。サーバーを起動せずにAPIを呼び出せます</li>
+        </ul>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>わざと失敗させてみる</strong>
+      <p>テストが本当にチェックしているかを確かめるため、一度失敗させます。<code>app.ts</code> の <code>"ok"</code> を <code>"ng"</code> に変えて <code>npm test</code> を実行すると、<code>Expected</code> と <code>Received</code> の違いが表示されます。確かめたら <code>"ok"</code> に戻します。</p>
+      <aside class="note tip">
+        <span class="note-label">ここがポイント</span>
+        <p>「失敗するはずの変更で、ちゃんと失敗する」ことを一度見ておくと、テストが通ったときに安心できます。この先の章でも、テストを書いたら一度は失敗させてみるのがおすすめです。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">わざと型エラーを出してみる</strong>
+      <p><code>src/index.ts</code> の <code>port: 3000</code> を <code>port: "3000"</code>（文字列）に書き換えて保存し、2つの方法で確かめます。</p>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npm run typecheck   # 型チェック。数値の場所に文字列を渡したエラーが出る
+</script>
+      <p>一方、<code>npm run dev</code> のサーバーはエラーにならずに再起動します。確かめたら <code>3000</code> に戻しておきます。</p>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <p><code>tsx</code> も Vitest も、型を取り除いて実行するだけで、<strong>型チェックはしません</strong>。型の間違いを見つけるのは <code>tsc</code>（<code>npm run typecheck</code>）と、VS Codeの赤い波線です。この教材では、各章の終わりに <code>npm test</code> と <code>npm run typecheck</code> の両方を実行します。Javaでいえば、<code>javac</code> のコンパイルエラーに当たります。</p>
+      </aside>
+    </li>
+  </ol>
+
+  <aside class="note java">
+    <span class="note-label">Javaで言うと</span>
+    <p><code>app.get("/api/health", ...)</code> は Spring の <code>@GetMapping("/api/health")</code> を付けたメソッドに相当します。<code>c.json(...)</code> は <code>ResponseEntity.ok(...)</code> のようなものです。</p>
+  </aside>
+  <aside class="note check">
+    <span class="note-label">確認ポイント</span>
+    <p><code>npm test</code> が passed になり、<code>npm run typecheck</code> でエラーが出なければOKです。</p>
+  </aside>
+  <div class="done-row"><label class="done-toggle"><input type="checkbox" id="done-ch3" data-ch="ch3">この章を完了にする</label></div>
+</section>
+
+<!-- ============ CH4 ============ -->
+<section class="chapter" id="ch4">
+  <div class="ch-head">
+    <div class="ch-meta"><span class="ch-num">CHAPTER 04</span><span>目安 85分</span></div>
+    <h2>DrizzleでDBとつなぐ</h2>
+  </div>
+  <div class="goal">
+    <h3>この章のゴール</h3>
+    <ul>
+      <li>TypeScriptで <code>todos</code> テーブルを定義し、マイグレーションでDBに作る</li>
+      <li>テスト用DBを使うテストの仕組みを作り、テーブルへの読み書きをテストで確かめる</li>
+    </ul>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <strong class="step-title">パッケージを追加</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npm install drizzle-orm pg dotenv
+npm install -D drizzle-kit @types/pg
+</script>
+      <ul>
+        <li><code>drizzle-orm</code>：コードからDBを操作するORM本体</li>
+        <li><code>drizzle-kit</code>：マイグレーション（テーブル作成・変更）用のCLI</li>
+        <li><code>pg</code>：PostgreSQLのドライバー（JDBCドライバーに相当）</li>
+        <li><code>dotenv</code>：<code>&#46;env</code> ファイルを環境変数として読み込む</li>
+      </ul>
+    </li>
+    <li>
+      <strong class="step-title">接続情報を <code>&#46;env</code> に書く</strong>
+      <script type="text/plain" class="code" data-lang="env" data-file="backend/&#46;env">
+# postgres://ユーザー:パスワード@ホスト:ポート/DB名
+DATABASE_URL=postgres://yarukoto:yarukoto_password@localhost:5432/yarukoto
+</script>
+      <aside class="note warn">
+        <span class="note-label">注意</span>
+        <p><code>&#46;env</code> は第1章で <code>.gitignore</code> に追加済みです。<code>git status</code> に表示されないことを確認しておきましょう。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">テーブルを定義する</strong>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/db/schema.ts">
+import { boolean, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+
+export const todos = pgTable("todos", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  completed: boolean("completed").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// テーブル定義から型を自動で作る
+export type Todo = typeof todos.$inferSelect;    // SELECTで返ってくる型
+export type NewTodo = typeof todos.$inferInsert; // INSERTで渡す型（id などは省略可）
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <ul>
+          <li><code>type Todo = ...</code>：型に名前を付ける書き方（型エイリアス）。</li>
+          <li><code>typeof todos</code>：変数 <code>todos</code> から、その型を取り出す。</li>
+        </ul>
+        <p>VS Codeで <code>Todo</code> にマウスを乗せると、<code>{ id: number; title: string; completed: boolean; createdAt: Date }</code> と表示されます。テーブル定義を1か所に書くだけで型が手に入るので、DBとコードの食い違いが起きにくくなります。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">DB接続を作る</strong>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/db/index.ts">
+import "dotenv/config";
+import { drizzle } from "drizzle-orm/node-postgres";
+
+const url = process{dot}env.DATABASE_URL;
+if (!url) {
+  throw new Error("DATABASE_URL が設定されていません。{dot}env を確認してください");
+}
+
+export const db = drizzle(url);
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <p>環境変数は設定されていないこともあるので、<code>url</code> の型は <code>string | undefined</code>（文字列<strong>または</strong> undefined）です。<code>|</code> でつないだ型を<strong>ユニオン型</strong>と呼びます。</p>
+        <p><code>if (!url) { throw ... }</code> で「ない場合」を先に処理すると、その下では <code>url</code> が <code>string</code> に<strong>絞り込まれ</strong>、<code>drizzle(url)</code> に渡せるようになります。<code>if</code> 文を消して <code>npm run typecheck</code> を実行すると、エラーになることを確かめてみましょう。Javaなら実行時の <code>NullPointerException</code> になる問題を、コンパイル時に防げます。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">Drizzle Kitの設定</strong>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/drizzle.config.ts">
+import "dotenv/config";
+import { defineConfig } from "drizzle-kit";
+
+export default defineConfig({
+  out: "./drizzle",               // マイグレーションSQLの出力先
+  schema: "./src/db/schema.ts",   // テーブル定義の場所
+  dialect: "postgresql",
+  dbCredentials: {
+    url: process{dot}env.DATABASE_URL!,
+  },
+});
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <p>末尾の <code>!</code> は「この値は undefined ではない」とTypeScriptに伝える記号です（非nullアサーション）。チェックを省略する書き方なので、設定ファイルのように「なければすぐ気づく」場所でだけ使います。</p>
+      </aside>
+      <p><code>package.json</code> の <code>scripts</code> に、DB用のコマンドを追加します。<code>db:migrate:test</code> は、接続先をテスト用DBに切り替えてマイグレーションします。</p>
+      <script type="text/plain" class="code" data-lang="json" data-file="backend/package.json（scripts）">
+"scripts": {
+  "dev": "tsx watch src/index.ts",
+  "typecheck": "tsc --noEmit",
+  "test": "vitest run",
+  "test:watch": "vitest",
+  "db:generate": "drizzle-kit generate",
+  "db:migrate": "drizzle-kit migrate",
+  "db:migrate:test": "DATABASE_URL=postgres://yarukoto:yarukoto_password@localhost:5432/yarukoto_test drizzle-kit migrate",
+  "db:studio": "drizzle-kit studio"
+}
+</script>
+    </li>
+    <li>
+      <strong class="step-title">マイグレーションを実行</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npm run db:generate       # drizzle/ フォルダにSQLファイルが生成される
+npm run db:migrate        # 開発用DB（yarukoto）に適用する
+npm run db:migrate:test   # テスト用DB（yarukoto_test）にも適用する
+</script>
+      <p>生成された <code>drizzle/0000_xxxx.sql</code> を開くと、<code>CREATE TABLE "todos"</code> というSQLが書かれています。このSQLファイルもGitに含めて管理します。今後テーブル定義を変えたときは、<code>db:migrate</code> と <code>db:migrate:test</code> の両方を実行します。</p>
+    </li>
+    <li>
+      <strong class="step-title">psqlでtodosテーブルを触ってみる</strong>
+      <p>開発用DBのテーブルに、SQLで最初のTodoを入れておきます。このデータは、第7章で画面に表示されます。</p>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル">
+psql -h localhost -U yarukoto -d yarukoto
+</script>
+      <script type="text/plain" class="code" data-lang="sql" data-file="psql（yarukoto）">
+\d todos                                     -- テーブルの定義を確認
+
+INSERT INTO todos (title) VALUES ('yarukotoを完成させる'), ('牛乳を買う');
+SELECT * FROM todos;                         -- id・completed・created_at は自動で入る
+UPDATE todos SET completed = true WHERE title = '牛乳を買う';
+SELECT * FROM todos ORDER BY created_at DESC;
+</script>
+      <p><code>\q</code> で抜けます。GUIで見たい場合は <code>npm run db:studio</code> を実行すると、ブラウザでテーブルの中身を見られる Drizzle Studio が開きます。</p>
+    </li>
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>テストがテスト用DBを使うように設定する</strong>
+      <p>Vitestの設定ファイルで、テスト中だけ <code>DATABASE_URL</code> をテスト用DBに切り替えます。<code>dotenv</code> はすでに設定されている環境変数を上書きしないので、テスト中は <code>&#46;env</code> の値より、こちらが使われます。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/vitest.config.ts">
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    // テスト中だけ、接続先をテスト用DBにする
+    env: {
+      DATABASE_URL: "postgres://yarukoto:yarukoto_password@localhost:5432/yarukoto_test",
+    },
+    // テストファイル同士が同じDBを同時に触らないよう、1ファイルずつ順番に実行する
+    fileParallelism: false,
+  },
+});
+</script>
+    </li>
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>テーブルへの読み書きをテストする</strong>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/db/db.test.ts">
+import { beforeEach, describe, expect, it } from "vitest";
+import { db } from "./index.js";
+import { todos } from "./schema.js";
+
+// 各テストの前に、テーブルを空にする（テスト同士が影響し合わないように）
+beforeEach(async () => {
+  await db.delete(todos);
+});
+
+describe("todos テーブル", () => {
+  it("追加したTodoを取得できる", async () => {
+    await db.insert(todos).values({ title: "テスト用のTodo" });
+
+    const rows = await db.select().from(todos);
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].title).toBe("テスト用のTodo");
+    expect(rows[0].completed).toBe(false); // 既定値が入る
+  });
+});
+</script>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npm test   # app.test.ts と db.test.ts の2ファイルが passed になればOK
+</script>
+      <p>テストが終わったら、psqlで開発用DB（<code>yarukoto</code>）の <code>SELECT * FROM todos;</code> を実行してみましょう。手順7で入れた2件が残っていれば、テストが開発用DBに触れていないことを確認できます。</p>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <p>DBの操作は結果が返るまで時間がかかるので、<code>async</code> を付けた関数の中で <code>await</code> を使って結果を待ちます。詳しくは第5章で説明します。</p>
+      </aside>
+      <aside class="note java">
+        <span class="note-label">Javaで言うと</span>
+        <p><code>beforeEach</code> は JUnit の <code>@BeforeEach</code> です。<code>vitest.config.ts</code> の <code>env</code> は、Spring Bootのテスト用プロファイル（<code>application-test.yml</code>）でDBの接続先を変えるのに近い役割です。</p>
+      </aside>
+    </li>
+  </ol>
+
+  <aside class="note java">
+    <span class="note-label">Javaで言うと</span>
+    <p><code>schema.ts</code> は JPA の <code>@Entity</code> クラス、<code>drizzle-kit</code> は Flyway や Liquibase に相当します。Drizzleのクエリ（<code>db.select().from(todos)</code>）はSQLにかなり近い書き方なので、SQLを知っていれば読みやすいはずです。</p>
+  </aside>
+  <aside class="note check">
+    <span class="note-label">確認ポイント</span>
+    <ul>
+      <li><code>npm test</code> が2ファイルとも passed になる</li>
+      <li>開発用DBには、psqlで入れた2件のTodoが残っている</li>
+      <li><code>npm run typecheck</code> でエラーが出ない</li>
+    </ul>
+  </aside>
+  <div class="done-row"><label class="done-toggle"><input type="checkbox" id="done-ch4" data-ch="ch4">この章を完了にする</label></div>
+</section>
+
+<!-- ============ CH5 ============ -->
+<section class="chapter" id="ch5">
+  <div class="ch-head">
+    <div class="ch-meta"><span class="ch-num">CHAPTER 05</span><span>目安 110分</span></div>
+    <h2>Todo APIをつくる</h2>
+  </div>
+  <div class="goal">
+    <h3>この章のゴール</h3>
+    <ul>
+      <li>yarukotoの画面が使うCRUD（作成・取得・更新・削除）APIを実装する</li>
+      <li>Zodで入力値を検証し、不正なリクエストには400を返す</li>
+      <li>正常な場合とエラーの場合の両方を、APIのテストで確かめる</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h3>作るAPIの一覧</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>メソッド</th><th>パス</th><th>内容</th><th>成功時</th><th>使う画面の操作</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET</code></td><td><code>/api/todos</code></td><td>一覧を新しい順に取得</td><td>200 + 配列</td><td>画面を開いたとき</td></tr>
+          <tr><td><code>POST</code></td><td><code>/api/todos</code></td><td>Todoを作成（body: <code>{ title }</code>）</td><td>201 + 作成したTodo</td><td>追加ボタン</td></tr>
+          <tr><td><code>PATCH</code></td><td><code>/api/todos/:id</code></td><td>タイトルや完了状態を更新</td><td>200 + 更新後のTodo</td><td>チェック・編集</td></tr>
+          <tr><td><code>DELETE</code></td><td><code>/api/todos/:id</code></td><td>Todoを削除</td><td>204（本文なし）</td><td>削除ボタン</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <strong class="step-title">Zodを追加</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npm install zod @hono/zod-validator
+</script>
+    </li>
+    <li>
+      <strong class="step-title">ルートを書く</strong>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/routes/todos.ts">
+import { zValidator } from "@hono/zod-validator";
+import { desc, eq } from "drizzle-orm";
+import { Hono } from "hono";
+import { z } from "zod";
+import { db } from "../db/index.js";
+import { todos } from "../db/schema.js";
+
+// ---- 入力のルール（スキーマ）----
+const createTodoSchema = z.object({
+  title: z.string().trim().min(1, "タイトルは必須です").max(100, "タイトルは100文字以内です"),
+});
+
+const updateTodoSchema = z
+  .object({
+    title: z.string().trim().min(1).max(100).optional(),
+    completed: z.boolean().optional(),
+  })
+  .refine((v) => v.title !== undefined || v.completed !== undefined, "更新する項目がありません");
+
+// URLの :id は文字列なので、数値に変換してからチェックする
+const idParamSchema = z.object({
+  id: z.coerce.number().int().positive(),
+});
+
+// ---- ルート ----
+export const todosRoute = new Hono()
+  // 一覧
+  .get("/", async (c) => {
+    const rows = await db.select().from(todos).orderBy(desc(todos.createdAt));
+    return c.json(rows);
+  })
+
+  // 作成
+  .post("/", zValidator("json", createTodoSchema), async (c) => {
+    const { title } = c.req.valid("json"); // 検証済みの値。型も付いている
+    const [created] = await db.insert(todos).values({ title }).returning();
+    return c.json(created, 201);
+  })
+
+  // 更新
+  .patch(
+    "/:id",
+    zValidator("param", idParamSchema),
+    zValidator("json", updateTodoSchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const input = c.req.valid("json");
+      const [updated] = await db
+        .update(todos)
+        .set(input)
+        .where(eq(todos.id, id))
+        .returning();
+      if (!updated) {
+        return c.json({ message: "Todoが見つかりません" }, 404);
+      }
+      return c.json(updated);
+    },
+  )
+
+  // 削除
+  .delete("/:id", zValidator("param", idParamSchema), async (c) => {
+    const { id } = c.req.valid("param");
+    const [deleted] = await db.delete(todos).where(eq(todos.id, id)).returning();
+    if (!deleted) {
+      return c.json({ message: "Todoが見つかりません" }, 404);
+    }
+    return c.body(null, 204);
+  });
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <ul>
+          <li><strong><code>async</code> / <code>await</code></strong>：DBへの問い合わせは結果が返るまで時間がかかります。<code>async</code> を付けた関数の中では、<code>await</code> で結果が届くまで待ってから次の行へ進めます。<code>async</code> 関数は <code>Promise</code>（後で値が届く約束）を返します。Javaの <code>CompletableFuture</code> に近いものです。</li>
+          <li><strong>分割代入</strong>：<code>const { title } = オブジェクト</code> で、プロパティを取り出して変数にします。<code>const [created] = 配列</code> は、配列の1件目を取り出します。<code>returning()</code> は配列を返すので、この書き方で作成した1件を受け取っています。</li>
+          <li><code>if (!updated)</code>：更新対象がなかったとき、<code>updated</code> は <code>undefined</code> になります。第4章と同じ絞り込みで404を返します。</li>
+          <li>Zodのスキーマから型も作られます。<code>c.req.valid("json")</code> の戻り値は <code>{ title: string }</code> 型になるので、<code>title</code> を <code>titel</code> と書き間違えると、すぐにエラーになります。</li>
+        </ul>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">アプリ本体にルートを登録する</strong>
+      <p><code>src/app.ts</code> を次のように書き換えます。入口の <code>index.ts</code> は変更不要です。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/app.ts">
+import { Hono } from "hono";
+import { logger } from "hono/logger";
+import { todosRoute } from "./routes/todos.js";
+
+export const app = new Hono();
+
+app.use(logger());
+
+app.get("/api/health", (c) => c.json({ status: "ok" }));
+
+// /api/todos 以下を todosRoute に任せる
+app.route("/api/todos", todosRoute);
+
+// 想定外のエラーが起きたときの共通処理
+app.onError((err, c) => {
+  console.error(err);
+  return c.json({ message: "サーバーでエラーが発生しました" }, 500);
+});
+</script>
+    </li>
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>APIのテストを書く</strong>
+      <p>4つのAPIについて、うまくいく場合とエラーになる場合をテストします。テストはテスト用DBを使うので、何度実行しても開発用のデータは消えません。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/routes/todos.test.ts">
+import { beforeEach, describe, expect, it } from "vitest";
+import { app } from "../app.js";
+import { db } from "../db/index.js";
+import { todos } from "../db/schema.js";
+
+beforeEach(async () => {
+  await db.delete(todos);
+});
+
+// JSONを送るリクエストの共通部分
+function jsonRequest(method: string, body: unknown): RequestInit {
+  return {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  };
+}
+
+// テストの準備として、APIでTodoを1件作る
+async function createTodo(title: string) {
+  const res = await app.request("/api/todos", jsonRequest("POST", { title }));
+  return res.json();
+}
+
+describe("POST /api/todos", () => {
+  it("201 と作成したTodoを返す", async () => {
+    const res = await app.request("/api/todos", jsonRequest("POST", { title: "牛乳を買う" }));
+
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ title: "牛乳を買う", completed: false });
+  });
+
+  it("前後の空白を取り除いて保存する", async () => {
+    const created = await createTodo("  本を読む  ");
+    expect(created.title).toBe("本を読む");
+  });
+
+  it("タイトルが空なら 400 を返す", async () => {
+    const res = await app.request("/api/todos", jsonRequest("POST", { title: "" }));
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("GET /api/todos", () => {
+  it("新しい順に一覧を返す", async () => {
+    await createTodo("1件目");
+    await createTodo("2件目");
+
+    const res = await app.request("/api/todos");
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(body.map((t: { title: string }) => t.title)).toEqual(["2件目", "1件目"]);
+  });
+});
+
+describe("PATCH /api/todos/:id", () => {
+  it("完了状態を更新できる", async () => {
+    const created = await createTodo("掃除する");
+
+    const res = await app.request(`/api/todos/${created.id}`, jsonRequest("PATCH", { completed: true }));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ id: created.id, completed: true });
+  });
+
+  it("存在しないidなら 404 を返す", async () => {
+    const res = await app.request("/api/todos/999999", jsonRequest("PATCH", { completed: true }));
+    expect(res.status).toBe(404);
+  });
+
+  it("更新する項目がなければ 400 を返す", async () => {
+    const created = await createTodo("掃除する");
+    const res = await app.request(`/api/todos/${created.id}`, jsonRequest("PATCH", {}));
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("DELETE /api/todos/:id", () => {
+  it("204 を返し、一覧から消える", async () => {
+    const created = await createTodo("消すTodo");
+
+    const res = await app.request(`/api/todos/${created.id}`, { method: "DELETE" });
+    const list = await (await app.request("/api/todos")).json();
+
+    expect(res.status).toBe(204);
+    expect(list).toHaveLength(0);
+  });
+
+  it("存在しないidなら 404 を返す", async () => {
+    const res = await app.request("/api/todos/999999", { method: "DELETE" });
+    expect(res.status).toBe(404);
+  });
+});
+</script>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npm test   # todos.test.ts の9件を含め、すべて passed になればOK
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <ul>
+          <li><code>body: unknown</code>：<code>unknown</code> は「何が入るかわからない」型です。ここでは <code>JSON.stringify</code> に渡すだけなので、どんな値でも受け取れるようにしています。</li>
+          <li><code>function jsonRequest(...): RequestInit</code>：<code>)</code> のあとの <code>: 型</code> は戻り値の型です。</li>
+          <li><code>toMatchObject</code>：指定したプロパティだけを比べます。<code>id</code> や <code>createdAt</code> のように毎回変わる値を除いて確かめたいときに便利です。</li>
+        </ul>
+      </aside>
+      <aside class="note tip">
+        <span class="note-label">ここがポイント</span>
+        <p>テストを書くと、ルートの書き間違いがすぐにわかります。試しに <code>todos.ts</code> の <code>desc(todos.createdAt)</code> を <code>todos.createdAt</code> に変えると、「新しい順に一覧を返す」のテストが失敗します。確かめたら元に戻しましょう。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">実際のサーバーでも確かめる</strong>
+      <p>テストが通ったら、<code>npm run dev</code> でサーバーを起動し、開発用DBに対しても動くことを <code>curl</code> で確かめます。</p>
+      <script type="text/plain" class="code" data-lang="sh" data-file="別のターミナル">
+# 一覧（第4章でpsqlから入れた2件が返る）
+curl http://localhost:3000/api/todos
+
+# 作成
+curl -X POST http://localhost:3000/api/todos \
+  -H "Content-Type: application/json" \
+  -d '{"title":"APIから追加したTodo"}'
+</script>
+    </li>
+  </ol>
+
+  <aside class="note java">
+    <span class="note-label">Javaで言うと</span>
+    <ul>
+      <li><code>todosRoute</code> … <code>@RestController</code> + <code>@RequestMapping("/api/todos")</code></li>
+      <li><code>zValidator("json", schema)</code> … <code>@Valid @RequestBody</code> + Bean Validation</li>
+      <li><code>app.onError</code> … <code>@RestControllerAdvice</code> の例外ハンドラー</li>
+      <li><code>todos.test.ts</code> … <code>@SpringBootTest</code> + <code>MockMvc</code> の結合テスト</li>
+    </ul>
+  </aside>
+
+  <aside class="note check">
+    <span class="note-label">確認ポイント</span>
+    <ul>
+      <li><code>npm test</code> がすべて passed になる</li>
+      <li><code>curl</code> で開発用DBのTodoが一覧に返る</li>
+      <li><code>npm run typecheck</code> でエラーが出ない</li>
+    </ul>
+  </aside>
+  <div class="done-row"><label class="done-toggle"><input type="checkbox" id="done-ch5" data-ch="ch5">この章を完了にする</label></div>
+</section>
+
+<!-- ============ CH6 ============ -->
+<section class="chapter" id="ch6">
+  <div class="ch-head">
+    <div class="ch-meta"><span class="ch-num">CHAPTER 06</span><span>目安 95分</span></div>
+    <h2>Reactで画面をつくる</h2>
+  </div>
+  <div class="goal">
+    <h3>この章のゴール</h3>
+    <ul>
+      <li>yarukotoのフロントエンド（<code>frontend</code>）を作り、コンポーネント・props・<code>useState</code> を理解する</li>
+      <li>コンポーネントを作るたびに、画面のテストで操作を確かめる</li>
+      <li>サンプルデータで、追加・完了・削除が動く画面を作る（APIとは次の章でつなぐ）</li>
+    </ul>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <strong class="step-title">Viteでプロジェクトを作る</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（yarukoto で実行）">
+npm create vite@latest frontend -- --template react-ts
+cd frontend
+npm install
+npm run dev
+</script>
+      <p>途中で質問が表示された場合は、基本的にそのまま Enter（既定値）で進めてOKです。<code>http://localhost:5173</code> を開いて、Viteの初期画面が出れば成功です。</p>
+    </li>
+    <li>
+      <strong class="step-title">APIへのプロキシを設定</strong>
+      <p>ブラウザから <code>/api/...</code> にアクセスしたとき、Viteの開発サーバーがHono（3000番）へ転送するように設定します。これでCORS（別オリジン通信の制限）の設定をせずに済みます。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="frontend/vite.config.ts">
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    proxy: {
+      "/api": "http://localhost:3000",
+    },
+  },
+});
+</script>
+      <p>設定ファイルを変えたら、<code>npm run dev</code> を一度止めて（Ctrl + C）起動し直します。</p>
+    </li>
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>画面のテストの準備</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（frontend で実行）">
+npm install -D vitest jsdom @testing-library/react @testing-library/user-event @testing-library/jest-dom
+</script>
+      <ul>
+        <li><code>jsdom</code>：ブラウザの代わりに、Node.jsの中でHTMLを扱えるようにする</li>
+        <li><code>@testing-library/react</code>：コンポーネントを表示して、要素を探す</li>
+        <li><code>@testing-library/user-event</code>：クリックや文字入力など、人の操作を再現する</li>
+        <li><code>@testing-library/jest-dom</code>：「表示されている」「押せない」などを確かめる書き方を追加する</li>
+      </ul>
+      <script type="text/plain" class="code" data-lang="ts" data-file="frontend/vitest.config.ts">
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: "jsdom",              // ブラウザの代わりに jsdom を使う
+    setupFiles: "./src/test/setup.ts", // 各テストの前に読み込むファイル
+  },
+});
+</script>
+      <script type="text/plain" class="code" data-lang="ts" data-file="frontend/src/test/setup.ts">
+import "@testing-library/jest-dom/vitest";
+import { cleanup } from "@testing-library/react";
+import { afterEach } from "vitest";
+
+// テストごとに、表示したコンポーネントを片付ける
+afterEach(() => {
+  cleanup();
+});
+</script>
+      <p><code>frontend/package.json</code> の <code>scripts</code> に、テスト用のコマンドを追加します。</p>
+      <script type="text/plain" class="code" data-lang="json" data-file="frontend/package.json（scripts に追加）">
+"test": "vitest run",
+"test:watch": "vitest"
+</script>
+    </li>
+    <li>
+      <strong class="step-title">型を定義する</strong>
+      <script type="text/plain" class="code" data-lang="ts" data-file="frontend/src/types.ts">
+// 1件のTodoの形
+export type Todo = {
+  id: number;
+  title: string;
+  completed: boolean;
+  createdAt: string; // JSONを通ると Date は文字列になる
+};
+
+// 絞り込みの種類。この3つの文字列しか入らない
+export type Filter = "all" | "active" | "completed";
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <ul>
+          <li><strong>オブジェクト型</strong>：<code>{ id: number; title: string; ... }</code> のように、どんなプロパティを持つかを決めます。Javaの <code>record</code> やDTOに近いですが、クラスではなく「形」だけを表します。形が合っていれば、どこで作ったオブジェクトでも代入できます（構造的型付け）。</li>
+          <li><strong>リテラル型のユニオン</strong>：<code>"all" | "active" | "completed"</code> は、この3つの文字列だけを許す型です。Javaの <code>enum</code> のように使えて、<code>"done"</code> などを入れるとエラーになります。</li>
+          <li>バックエンドでは <code>createdAt</code> は <code>Date</code> でしたが、JSONには日付型がないので、画面には <code>"2026-11-29T09:00:00.000Z"</code> のような文字列で届きます。「通信を挟むと型が変わる」ことは覚えておきましょう。</li>
+        </ul>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">1件分を表示するコンポーネント</strong>
+      <script type="text/plain" class="code" data-lang="tsx" data-file="frontend/src/components/TodoItem.tsx">
+import type { Todo } from "../types";
+
+// このコンポーネントが受け取る値（props）の型
+type Props = {
+  todo: Todo;
+  onToggle: (todo: Todo) => void;
+  onDelete: (id: number) => void;
+};
+
+export function TodoItem({ todo, onToggle, onDelete }: Props) {
+  return (
+    <li className="todo-item">
+      <label>
+        <input
+          type="checkbox"
+          checked={todo.completed}
+          onChange={() => onToggle(todo)}
+        />
+        <span className={todo.completed ? "done" : ""}>{todo.title}</span>
+      </label>
+      <button type="button" onClick={() => onDelete(todo.id)}>
+        削除
+      </button>
+    </li>
+  );
+}
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <ul>
+          <li><code>import type</code>：型だけを読み込むときの書き方です。実行時には消えます。</li>
+          <li><code>onToggle: (todo: Todo) =&gt; void</code>：<strong>関数の型</strong>。「Todoを受け取り、何も返さない関数」を表します。Javaの <code>Consumer&lt;Todo&gt;</code> に近いものです。</li>
+          <li><code>{ todo, onToggle, onDelete }: Props</code>：受け取ったpropsを、分割代入でそのまま変数にしています。</li>
+          <li><code>条件 ? A : B</code>：三項演算子。Javaと同じです。</li>
+        </ul>
+      </aside>
+      <p>HTMLのように見える部分は <strong>JSX</strong> です。<code>{ }</code> の中にはTypeScriptの式を書けます。<code>class</code> ではなく <code>className</code> と書く点に注意します。</p>
+    </li>
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>TodoItem をテストする</strong>
+      <p>「表示されるか」「チェックや削除を押したら、正しい値で親に知らせるか」を確かめます。親に知らせる関数には、呼ばれ方を記録できる偽物の関数 <code>vi.fn()</code> を渡します。</p>
+      <script type="text/plain" class="code" data-lang="tsx" data-file="frontend/src/components/TodoItem.test.tsx">
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { Todo } from "../types";
+import { TodoItem } from "./TodoItem";
+
+const todo: Todo = {
+  id: 1,
+  title: "牛乳を買う",
+  completed: false,
+  createdAt: "2026-11-29T09:00:00.000Z",
+};
+
+describe("TodoItem", () => {
+  it("タイトルを表示する", () => {
+    render(<TodoItem todo={todo} onToggle={vi.fn()} onDelete={vi.fn()} />);
+    expect(screen.getByText("牛乳を買う")).toBeInTheDocument();
+  });
+
+  it("チェックを押すと、onToggle がそのTodoで呼ばれる", async () => {
+    const onToggle = vi.fn();
+    render(<TodoItem todo={todo} onToggle={onToggle} onDelete={vi.fn()} />);
+
+    await userEvent.click(screen.getByRole("checkbox"));
+
+    expect(onToggle).toHaveBeenCalledWith(todo);
+  });
+
+  it("削除ボタンを押すと、onDelete がidで呼ばれる", async () => {
+    const onDelete = vi.fn();
+    render(<TodoItem todo={todo} onToggle={vi.fn()} onDelete={onDelete} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "削除" }));
+
+    expect(onDelete).toHaveBeenCalledWith(1);
+  });
+});
+</script>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（frontend で実行）">
+npm test
+</script>
+      <aside class="note java">
+        <span class="note-label">Javaで言うと</span>
+        <p><code>vi.fn()</code> は Mockito の <code>mock()</code>、<code>toHaveBeenCalledWith(...)</code> は <code>verify(mock).method(...)</code> に相当します。<code>getByRole("button", { name: "削除" })</code> のように、<strong>画面を使う人と同じ見え方</strong>（役割と表示名）で要素を探すのがTesting Libraryの考え方です。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">入力フォームのコンポーネント</strong>
+      <script type="text/plain" class="code" data-lang="tsx" data-file="frontend/src/components/TodoForm.tsx">
+import { useState, type FormEvent } from "react";
+
+type Props = {
+  // 追加に成功したら true を返す約束にする
+  onAdd: (title: string) => Promise<boolean>;
+};
+
+export function TodoForm({ onAdd }: Props) {
+  // useState：コンポーネントが覚えておく値。変わると画面が描き直される
+  const [title, setTitle] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); // ページの再読み込みを止める
+    const trimmed = title.trim();
+    if (!trimmed) return;
+
+    setSubmitting(true);
+    const ok = await onAdd(trimmed);
+    if (ok) setTitle("");
+    setSubmitting(false);
+  };
+
+  return (
+    <form className="todo-form" onSubmit={handleSubmit}>
+      <input
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        placeholder="やることを入力"
+        maxLength={100}
+        aria-label="新しいTodo"
+      />
+      <button type="submit" disabled={submitting || !title.trim()}>
+        追加
+      </button>
+    </form>
+  );
+}
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <ul>
+          <li><code>Promise&lt;boolean&gt;</code>：「あとで <code>boolean</code> が届く」型。<code>onAdd</code> はAPI通信をするので、すぐには結果が返りません。</li>
+          <li><code>useState("")</code>：初期値の <code>""</code> から、<code>title</code> は <code>string</code> 型と推論されます。<code>setTitle(123)</code> と書くとエラーになります。</li>
+          <li><code>FormEvent&lt;HTMLFormElement&gt;</code>：<code>&lt; &gt;</code> で型を渡すのが<strong>ジェネリクス</strong>です。Javaの <code>List&lt;String&gt;</code> と同じ考え方で、「フォーム要素のイベント」という意味になります。</li>
+        </ul>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>TodoForm をテストする</strong>
+      <p>「空なら押せない」「追加に成功したら入力欄が空になる」「失敗したら入力内容が残る」の3つを確かめます。</p>
+      <script type="text/plain" class="code" data-lang="tsx" data-file="frontend/src/components/TodoForm.test.tsx">
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { TodoForm } from "./TodoForm";
+
+describe("TodoForm", () => {
+  it("入力が空のときは、追加ボタンを押せない", () => {
+    render(<TodoForm onAdd={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "追加" })).toBeDisabled();
+  });
+
+  it("追加に成功すると、空白を除いたタイトルで onAdd が呼ばれ、入力欄が空になる", async () => {
+    const onAdd = vi.fn().mockResolvedValue(true); // 成功したふりをする
+    render(<TodoForm onAdd={onAdd} />);
+    const input = screen.getByRole("textbox", { name: "新しいTodo" });
+
+    await userEvent.type(input, "  本を読む  ");
+    await userEvent.click(screen.getByRole("button", { name: "追加" }));
+
+    expect(onAdd).toHaveBeenCalledWith("本を読む");
+    await waitFor(() => expect(input).toHaveValue(""));
+  });
+
+  it("追加に失敗すると、入力内容が残る", async () => {
+    const onAdd = vi.fn().mockResolvedValue(false); // 失敗したふりをする
+    render(<TodoForm onAdd={onAdd} />);
+    const input = screen.getByRole("textbox", { name: "新しいTodo" });
+
+    await userEvent.type(input, "本を読む");
+    await userEvent.click(screen.getByRole("button", { name: "追加" }));
+
+    await waitFor(() => expect(onAdd).toHaveBeenCalled());
+    expect(input).toHaveValue("本を読む");
+  });
+});
+</script>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（frontend で実行）">
+npm test   # TodoItem と TodoForm の6件が passed になればOK
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <p><code>mockResolvedValue(true)</code> は「呼ばれたら、<code>true</code> が届く <code>Promise</code> を返す」偽物の関数を作ります。<code>onAdd</code> の型 <code>Promise&lt;boolean&gt;</code> に合わせています。<code>waitFor</code> は、<code>await onAdd(...)</code> のあとに画面が書き換わるのを待つために使います。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">サンプルデータで App を組み立てる</strong>
+      <script type="text/plain" class="code" data-lang="tsx" data-file="frontend/src/App.tsx（第6章版）">
+import { useState } from "react";
+import { TodoForm } from "./components/TodoForm";
+import { TodoItem } from "./components/TodoItem";
+import type { Todo } from "./types";
+import "./App.css";
+
+// 次の章でAPIから読み込むまでの、仮のデータ
+const sampleTodos: Todo[] = [
+  { id: 1, title: "yarukotoを完成させる", completed: false, createdAt: "2026-11-29T09:00:00.000Z" },
+  { id: 2, title: "牛乳を買う", completed: true, createdAt: "2026-11-29T10:00:00.000Z" },
+];
+
+export default function App() {
+  const [todos, setTodos] = useState<Todo[]>(sampleTodos);
+
+  const handleAdd = async (title: string) => {
+    const newTodo: Todo = {
+      id: Date.now(),
+      title,
+      completed: false,
+      createdAt: new Date().toISOString(),
+    };
+    setTodos((prev) => [newTodo, ...prev]);
+    return true;
+  };
+
+  const handleToggle = (todo: Todo) => {
+    setTodos((prev) =>
+      prev.map((t) => (t.id === todo.id ? { ...t, completed: !t.completed } : t)),
+    );
+  };
+
+  const handleDelete = (id: number) => {
+    setTodos((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  return (
+    <main className="app">
+      <h1>yarukoto</h1>
+      <TodoForm onAdd={handleAdd} />
+      <ul className="todo-list">
+        {todos.map((todo) => (
+          <TodoItem
+            key={todo.id}
+            todo={todo}
+            onToggle={handleToggle}
+            onDelete={handleDelete}
+          />
+        ))}
+      </ul>
+    </main>
+  );
+}
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <ul>
+          <li><code>Todo[]</code>：Todoの配列の型。<code>useState&lt;Todo[]&gt;</code> のようにジェネリクスで型を渡すと、<code>todos</code> は <code>Todo[]</code> 型になります。</li>
+          <li><code>map</code>・<code>filter</code>：配列の各要素を変換・選別した<strong>新しい配列</strong>を作ります。Javaの Stream API の <code>map</code>・<code>filter</code> とほぼ同じで、<code>.stream()</code> や <code>.toList()</code> は要りません。</li>
+          <li><code>{ ...t, completed: !t.completed }</code>：<strong>スプレッド構文</strong>。<code>t</code> の中身をコピーして、<code>completed</code> だけ上書きした新しいオブジェクトを作ります。<code>[newTodo, ...prev]</code> は配列版です。</li>
+          <li><code>{ id: ..., title, ... }</code> の <code>title</code> は、<code>title: title</code> の省略形です。</li>
+        </ul>
+      </aside>
+      <aside class="note warn">
+        <span class="note-label">よくあるつまずき</span>
+        <p>Reactのstateは「直接書き換えず、新しい値を作って set する」のがルールです。<code>todos.push(...)</code> では画面が更新されません。そのため、上の <code>map</code>・<code>filter</code>・スプレッド構文を使っています。<code>key</code> は一覧の各要素を見分けるための目印で、必ず付けます。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">見た目を整える</strong>
+      <p>テンプレートの <code>src/index.css</code> の中身は空にし、<code>App.css</code> を次の内容に置き換えます。</p>
+      <script type="text/plain" class="code" data-lang="css" data-file="frontend/src/App.css">
+.app { max-width: 560px; margin: 40px auto; padding: 0 16px; font-family: system-ui, sans-serif; }
+.todo-form { display: flex; gap: 8px; margin-bottom: 16px; }
+.todo-form input { flex: 1; padding: 8px 12px; font-size: 16px; }
+.todo-list { list-style: none; padding: 0; margin: 0; }
+.todo-item { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #ddd; }
+.todo-item label { flex: 1; display: flex; align-items: center; gap: 8px; }
+.done { text-decoration: line-through; color: #888; }
+.filters { display: flex; gap: 8px; margin: 12px 0; }
+.filters button.active { font-weight: bold; text-decoration: underline; }
+.error { color: #c0392b; }
+</script>
+    </li>
+  </ol>
+
+  <aside class="note check">
+    <span class="note-label">確認ポイント</span>
+    <ul>
+      <li><code>npm test</code> がすべて passed になる</li>
+      <li>ブラウザで追加・チェック・削除が動く（まだAPIにはつながっていないので、再読み込みすると元に戻ります）</li>
+      <li><code>npm run build</code>（型チェック込み）でエラーが出ない</li>
+    </ul>
+  </aside>
+  <div class="done-row"><label class="done-toggle"><input type="checkbox" id="done-ch6" data-ch="ch6">この章を完了にする</label></div>
+</section>
+
+<!-- ============ CH7 ============ -->
+<section class="chapter" id="ch7">
+  <div class="ch-head">
+    <div class="ch-meta"><span class="ch-num">CHAPTER 07</span><span>目安 80分</span></div>
+    <h2>画面とAPIをつなぐ</h2>
+  </div>
+  <div class="goal">
+    <h3>この章のゴール</h3>
+    <ul>
+      <li>型付きのAPIクライアントを作り、画面の操作をDBに保存する</li>
+      <li>絞り込みの処理を関数に切り出し、テストで確かめてから画面で使う</li>
+    </ul>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <strong class="step-title">APIクライアントを作る</strong>
+      <script type="text/plain" class="code" data-lang="ts" data-file="frontend/src/api.ts">
+import type { Todo } from "./types";
+
+// 共通の通信処理。T に「返ってくるデータの型」を渡す
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`/api${path}`, {
+    headers: { "Content-Type": "application/json" },
+    ...init,
+  });
+
+  if (!res.ok) {
+    // サーバーが返した { message } があればそれを使う
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.message ?? `通信に失敗しました（${res.status}）`);
+  }
+
+  if (res.status === 204) {
+    return undefined as T; // 本文がないレスポンス
+  }
+  return (await res.json()) as T;
+}
+
+type TodoUpdate = Partial<Pick<Todo, "title" | "completed">>;
+
+export const api = {
+  list: () => request<Todo[]>("/todos"),
+  create: (title: string) =>
+    request<Todo>("/todos", { method: "POST", body: JSON.stringify({ title }) }),
+  update: (id: number, input: TodoUpdate) =>
+    request<Todo>(`/todos/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  remove: (id: number) => request<void>(`/todos/${id}`, { method: "DELETE" }),
+};
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <ul>
+          <li><code>request&lt;T&gt;</code>：<strong>自分でジェネリクスの関数を作る</strong>書き方です。<code>request&lt;Todo[]&gt;(...)</code> と呼ぶと戻り値が <code>Promise&lt;Todo[]&gt;</code> に、<code>request&lt;Todo&gt;(...)</code> なら <code>Promise&lt;Todo&gt;</code> になります。Javaの <code>&lt;T&gt; T request(...)</code> と同じ考え方です。</li>
+          <li><code>init?: RequestInit</code>：<code>?</code> を付けた引数は省略できます。</li>
+          <li><code>Partial&lt;Pick&lt;Todo, "title" | "completed"&gt;&gt;</code>：<strong>型から型を作る</strong>ユーティリティ型。<code>Pick</code> で2つのプロパティだけを選び、<code>Partial</code> で全部を省略可能にします。結果は <code>{ title?: string; completed?: boolean }</code> です。Javaにはない、TypeScriptの強みです。</li>
+          <li><code>?.</code> と <code>??</code>：<code>body?.message</code> は「<code>body</code> が null なら undefined を返す」、<code>A ?? B</code> は「A が null か undefined なら B を使う」という意味です。</li>
+          <li><code>as T</code>：「この型だと信じて」とTypeScriptに伝える書き方（型アサーション）です。実際の中身はチェックされないので、サーバーの返す形と <code>Todo</code> 型をそろえておくことが大切です。第5章のAPIテストで、サーバーが返す形はすでに確かめてあります。</li>
+        </ul>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">絞り込みの処理を関数にする</strong>
+      <p>「未完了だけ」「完了だけ」の絞り込みと残り件数の計算は、画面と切り離した関数にします。画面を表示しなくてもテストできるようにするためです。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="frontend/src/filterTodos.ts">
+import type { Filter, Todo } from "./types";
+
+// 絞り込みの種類に合わせて、表示するTodoを選ぶ
+export function filterTodos(todos: Todo[], filter: Filter): Todo[] {
+  switch (filter) {
+    case "active":
+      return todos.filter((t) => !t.completed);
+    case "completed":
+      return todos.filter((t) => t.completed);
+    case "all":
+      return todos;
+  }
+}
+
+// 未完了の件数を数える
+export function countActive(todos: Todo[]): number {
+  return todos.filter((t) => !t.completed).length;
+}
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <p><code>switch</code> で <code>Filter</code> の3つをすべて扱っているので、関数の最後に <code>return</code> がなくてもエラーになりません。TypeScriptが「これ以外の値は来ない」とわかっているからです。将来 <code>Filter</code> に4つ目の種類を足すと、この関数がエラーになり、対応漏れに気づけます。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>絞り込みをテストする</strong>
+      <script type="text/plain" class="code" data-lang="ts" data-file="frontend/src/filterTodos.test.ts">
+import { describe, expect, it } from "vitest";
+import { countActive, filterTodos } from "./filterTodos";
+import type { Todo } from "./types";
+
+const todos: Todo[] = [
+  { id: 1, title: "未完了のTodo", completed: false, createdAt: "2026-11-29T09:00:00.000Z" },
+  { id: 2, title: "完了したTodo", completed: true, createdAt: "2026-11-29T10:00:00.000Z" },
+  { id: 3, title: "もう1つの未完了", completed: false, createdAt: "2026-11-29T11:00:00.000Z" },
+];
+
+// 結果をidの配列にして比べると、読みやすくなる
+const ids = (list: Todo[]) => list.map((t) => t.id);
+
+describe("filterTodos", () => {
+  it("all はすべてを返す", () => {
+    expect(ids(filterTodos(todos, "all"))).toEqual([1, 2, 3]);
+  });
+
+  it("active は未完了だけを返す", () => {
+    expect(ids(filterTodos(todos, "active"))).toEqual([1, 3]);
+  });
+
+  it("completed は完了だけを返す", () => {
+    expect(ids(filterTodos(todos, "completed"))).toEqual([2]);
+  });
+});
+
+describe("countActive", () => {
+  it("未完了の件数を返す", () => {
+    expect(countActive(todos)).toBe(2);
+  });
+
+  it("空の配列なら 0 を返す", () => {
+    expect(countActive([])).toBe(0);
+  });
+});
+</script>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（frontend で実行）">
+npm test
+</script>
+    </li>
+    <li>
+      <strong class="step-title">App をAPI対応に書き換える</strong>
+      <script type="text/plain" class="code" data-lang="tsx" data-file="frontend/src/App.tsx">
+import { useEffect, useState } from "react";
+import { api } from "./api";
+import { TodoForm } from "./components/TodoForm";
+import { TodoItem } from "./components/TodoItem";
+import { countActive, filterTodos } from "./filterTodos";
+import type { Filter, Todo } from "./types";
+import "./App.css";
+
+const FILTER_LABELS: Record<Filter, string> = {
+  all: "すべて",
+  active: "未完了",
+  completed: "完了",
+};
+
+export default function App() {
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const showError = (e: unknown) => {
+    setError(e instanceof Error ? e.message : "エラーが発生しました");
+  };
+
+  // 画面が最初に表示されたときに1回だけ実行される
+  useEffect(() => {
+    api
+      .list()
+      .then(setTodos)
+      .catch(showError)
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleAdd = async (title: string) => {
+    try {
+      setError(null);
+      const created = await api.create(title);
+      setTodos((prev) => [created, ...prev]);
+      return true;
+    } catch (e) {
+      showError(e);
+      return false;
+    }
+  };
+
+  const handleToggle = async (todo: Todo) => {
+    try {
+      const updated = await api.update(todo.id, { completed: !todo.completed });
+      setTodos((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    } catch (e) {
+      showError(e);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      await api.remove(id);
+      setTodos((prev) => prev.filter((t) => t.id !== id));
+    } catch (e) {
+      showError(e);
+    }
+  };
+
+  // テスト済みの関数を使う
+  const visibleTodos = filterTodos(todos, filter);
+  const activeCount = countActive(todos);
+
+  return (
+    <main className="app">
+      <h1>yarukoto</h1>
+      <TodoForm onAdd={handleAdd} />
+
+      {error && <p className="error" role="alert">{error}</p>}
+
+      <div className="filters">
+        {(Object.keys(FILTER_LABELS) as Filter[]).map((f) => (
+          <button
+            key={f}
+            type="button"
+            className={filter === f ? "active" : ""}
+            onClick={() => setFilter(f)}
+          >
+            {FILTER_LABELS[f]}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <p>読み込み中…</p>
+      ) : (
+        <ul className="todo-list">
+          {visibleTodos.map((todo) => (
+            <TodoItem
+              key={todo.id}
+              todo={todo}
+              onToggle={handleToggle}
+              onDelete={handleDelete}
+            />
+          ))}
+        </ul>
+      )}
+
+      <p>残り {activeCount} 件</p>
+    </main>
+  );
+}
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <ul>
+          <li><code>Record&lt;Filter, string&gt;</code>：「<code>Filter</code> の3つのキーすべてに、文字列の値を持つオブジェクト」という型です。ラベルを1つ書き忘れるとエラーになるので、項目の追加漏れを防げます。</li>
+          <li><code>useState&lt;string | null&gt;(null)</code>：「エラーメッセージがあるか、ないか」をユニオン型で表しています。</li>
+          <li><code>e: unknown</code> と <code>e instanceof Error</code>：<code>catch</code> で受け取る値は何が来るかわからないので <code>unknown</code> 型です。<code>instanceof</code> で <code>Error</code> だと確かめてから <code>e.message</code> を使います。Javaの <code>instanceof</code> と同じです。</li>
+          <li><code>try { ... } catch (e) { ... }</code>：<code>await</code> で待っている処理が失敗すると、<code>catch</code> に入ります。書き方はJavaと同じです。</li>
+        </ul>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">2つのサーバーを起動して確認</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル 1（backend）">
+npm run dev
+</script>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル 2（frontend）">
+npm run dev
+</script>
+      <p>ブラウザで <code>http://localhost:5173</code> を開くと、第4章でpsqlから入れたTodoが表示されます。追加してから再読み込みし、消えずに残っていれば、DBに保存できています。</p>
+      <aside class="note tip">
+        <span class="note-label">テストとブラウザの役割分担</span>
+        <p>APIの動き（第5章）、部品の動き（第6章）、絞り込み（この章）はテストで確かめました。ブラウザでは「全部をつないだときに動くか」を確かめます。それぞれの部品がテスト済みなので、問題が起きたときも原因を探しやすくなります。</p>
+      </aside>
+    </li>
+  </ol>
+
+  <aside class="note tip">
+    <span class="note-label">豆知識</span>
+    <p>開発中はReactの StrictMode の働きで <code>useEffect</code> が2回実行され、バックエンドのログに <code>GET /api/todos</code> が2回出ることがあります。本番ビルドでは1回なので心配いりません。</p>
+  </aside>
+  <aside class="note check">
+    <span class="note-label">確認ポイント</span>
+    <ul>
+      <li>frontend の <code>npm test</code> がすべて passed になる</li>
+      <li>再読み込みしてもTodoが残っている</li>
+      <li>「すべて／未完了／完了」の切り替えと、残り件数が正しく動く</li>
+      <li>バックエンドを止めた状態で追加すると、赤いエラーメッセージが表示される</li>
+    </ul>
+  </aside>
+  <div class="done-row"><label class="done-toggle"><input type="checkbox" id="done-ch7" data-ch="ch7">この章を完了にする</label></div>
+</section>
+
+<!-- ============ CH8 ============ -->
+<section class="chapter" id="ch8">
+  <div class="ch-head">
+    <div class="ch-meta"><span class="ch-num">CHAPTER 08</span><span>目安 75分</span></div>
+    <h2>編集機能と仕上げ</h2>
+  </div>
+  <div class="goal">
+    <h3>この章のゴール</h3>
+    <ul>
+      <li>入力エラーの理由を返す機能を、<strong>先にテストを書いてから</strong>実装する</li>
+      <li>ダブルクリックでタイトルを編集できるようにし、テストで確かめる</li>
+      <li>すべてのテスト・型チェック・ビルドを通し、ローカル版のyarukotoを完成させる</li>
+    </ul>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>先にテストを書いて、失敗を確かめる</strong>
+      <p>今のAPIは、タイトルが空のとき400を返しますが、理由は返していません。今回は<strong>先にテストを書き</strong>、失敗することを確かめてから実装します。<code>todos.test.ts</code> の「タイトルが空なら 400 を返す」を、次のように書き換えます。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/routes/todos.test.ts（該当のテストを書き換え）">
+  it("タイトルが空なら 400 と理由を返す", async () => {
+    const res = await app.request("/api/todos", jsonRequest("POST", { title: "" }));
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ message: "タイトルは必須です" });
+  });
+</script>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npm test   # このテストだけが失敗する（まだ実装していないので正しい）
+</script>
+    </li>
+    <li>
+      <strong class="step-title">入力エラーの理由を返す</strong>
+      <p><code>zValidator</code> の3つ目の引数で、検証に失敗したときのレスポンスを自分で決められます。<code>routes/todos.ts</code> の作成（<code>.post</code>）の部分を、次のように書き換えます。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/routes/todos.ts（.post の部分を置き換え）">
+  .post(
+    "/",
+    zValidator("json", createTodoSchema, (result, c) => {
+      if (!result.success) {
+        const message = result.error.issues[0]?.message ?? "入力が正しくありません";
+        return c.json({ message }, 400);
+      }
+    }),
+    async (c) => {
+      const { title } = c.req.valid("json");
+      const [created] = await db.insert(todos).values({ title }).returning();
+      return c.json(created, 201);
+    },
+  )
+</script>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npm test   # さっき失敗したテストが passed になる
+</script>
+      <aside class="note tip">
+        <span class="note-label">ここがポイント</span>
+        <p>「失敗するテストを書く → 実装して通す」という進め方を<strong>テスト駆動開発（TDD）</strong>と呼びます。作るものを先にテストで決めておくので、実装のゴールがはっきりします。画面の <code>api.ts</code> は <code>body.message</code> を読むように作ってあるので、この変更だけで画面にもメッセージが出ます。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">TodoItem に編集機能を付ける</strong>
+      <p><code>TodoItem.tsx</code> を次の内容に置き換えます。Enterで保存、Escでキャンセル、入力欄からフォーカスが外れたら保存します。</p>
+      <script type="text/plain" class="code" data-lang="tsx" data-file="frontend/src/components/TodoItem.tsx">
+import { useRef, useState } from "react";
+import type { Todo } from "../types";
+
+type Props = {
+  todo: Todo;
+  onToggle: (todo: Todo) => void;
+  onDelete: (id: number) => void;
+  onRename: (id: number, title: string) => void;
+};
+
+export function TodoItem({ todo, onToggle, onDelete, onRename }: Props) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(todo.title);
+  // useRef：値を覚えておくが、変わっても再描画しない
+  const cancelled = useRef(false);
+
+  const finish = () => {
+    const trimmed = draft.trim();
+    if (cancelled.current || !trimmed) {
+      setDraft(todo.title); // 元に戻す
+    } else if (trimmed !== todo.title) {
+      onRename(todo.id, trimmed);
+    }
+    cancelled.current = false;
+    setEditing(false);
+  };
+
+  return (
+    <li className="todo-item">
+      <input
+        type="checkbox"
+        checked={todo.completed}
+        onChange={() => onToggle(todo)}
+        aria-label={`「${todo.title}」を完了にする`}
+      />
+      {editing ? (
+        <input
+          value={draft}
+          autoFocus
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={finish}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+            if (e.key === "Escape") {
+              cancelled.current = true;
+              e.currentTarget.blur();
+            }
+          }}
+          aria-label="タイトルを編集"
+        />
+      ) : (
+        <span
+          className={todo.completed ? "done" : ""}
+          onDoubleClick={() => setEditing(true)}
+          style={{ flex: 1 }}
+        >
+          {todo.title}
+        </span>
+      )}
+      <button type="button" onClick={() => onDelete(todo.id)}>
+        削除
+      </button>
+    </li>
+  );
+}
+</script>
+    </li>
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>TodoItem のテストを更新する</strong>
+      <p><code>Props</code> に <code>onRename</code> を追加したので、第6章のテストは <code>onRename</code> を渡していない部分が型エラーになります（VS Codeで赤い波線が出ます）。型を変えると、直すべき場所をTypeScriptが教えてくれます。テストを次の内容に置き換え、編集のテストも追加します。</p>
+      <script type="text/plain" class="code" data-lang="tsx" data-file="frontend/src/components/TodoItem.test.tsx">
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { Todo } from "../types";
+import { TodoItem } from "./TodoItem";
+
+const todo: Todo = {
+  id: 1,
+  title: "牛乳を買う",
+  completed: false,
+  createdAt: "2026-11-29T09:00:00.000Z",
+};
+
+// 偽物の関数を作って表示し、あとで確かめられるように返す
+function setup() {
+  const handlers = { onToggle: vi.fn(), onDelete: vi.fn(), onRename: vi.fn() };
+  render(<TodoItem todo={todo} {...handlers} />);
+  return handlers;
+}
+
+describe("TodoItem", () => {
+  it("タイトルを表示する", () => {
+    setup();
+    expect(screen.getByText("牛乳を買う")).toBeInTheDocument();
+  });
+
+  it("チェックを押すと、onToggle がそのTodoで呼ばれる", async () => {
+    const { onToggle } = setup();
+    await userEvent.click(screen.getByRole("checkbox"));
+    expect(onToggle).toHaveBeenCalledWith(todo);
+  });
+
+  it("削除ボタンを押すと、onDelete がidで呼ばれる", async () => {
+    const { onDelete } = setup();
+    await userEvent.click(screen.getByRole("button", { name: "削除" }));
+    expect(onDelete).toHaveBeenCalledWith(1);
+  });
+
+  it("ダブルクリックで編集し、Enterで onRename が呼ばれる", async () => {
+    const { onRename } = setup();
+
+    await userEvent.dblClick(screen.getByText("牛乳を買う"));
+    const input = screen.getByRole("textbox", { name: "タイトルを編集" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "豆乳を買う{Enter}");
+
+    expect(onRename).toHaveBeenCalledWith(1, "豆乳を買う");
+  });
+
+  it("Escで編集をやめると、onRename は呼ばれず元のタイトルに戻る", async () => {
+    const { onRename } = setup();
+
+    await userEvent.dblClick(screen.getByText("牛乳を買う"));
+    await userEvent.type(screen.getByRole("textbox", { name: "タイトルを編集" }), "変更{Escape}");
+
+    expect(onRename).not.toHaveBeenCalled();
+    expect(screen.getByText("牛乳を買う")).toBeInTheDocument();
+  });
+});
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <p><code>&lt;TodoItem todo={todo} {...handlers} /&gt;</code> の <code>{...handlers}</code> は、オブジェクトの中身をpropsとして全部渡すスプレッド構文です。<code>onToggle={handlers.onToggle}</code> などを3つ書くのと同じ意味になります。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">App に編集の処理を足す</strong>
+      <p><code>App.tsx</code> の <code>handleDelete</code> の下に <code>handleRename</code> を追加し、<code>TodoItem</code> に渡します。</p>
+      <script type="text/plain" class="code" data-lang="tsx" data-file="frontend/src/App.tsx（追加・変更部分）">
+  // handleDelete の下に追加
+  const handleRename = async (id: number, title: string) => {
+    try {
+      const updated = await api.update(id, { title });
+      setTodos((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    } catch (e) {
+      showError(e);
+    }
+  };
+
+  // JSX の TodoItem に onRename を追加
+  <TodoItem
+    key={todo.id}
+    todo={todo}
+    onToggle={handleToggle}
+    onDelete={handleDelete}
+    onRename={handleRename}
+  />
+</script>
+    </li>
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>すべてのチェックを通す</strong>
+      <p>最後に、両方のプロジェクトでテスト・型チェック・ビルドをまとめて実行します。</p>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル">
+# backend フォルダで
+npm test && npm run typecheck
+
+# frontend フォルダで（ビルドには型チェックも含まれる）
+npm test && npm run build
+</script>
+      <p>すべて通ったら、ブラウザでも編集を試してみましょう。</p>
+    </li>
+    <li>
+      <strong class="step-title">コミットする</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（yarukoto で実行）">
+git status   # {dot}env と node_modules が出てこないことを確認
+git add .
+git commit -m "yarukoto ローカル版を完成"
+</script>
+    </li>
+  </ol>
+
+  <aside class="note check">
+    <span class="note-label">完成チェックリスト</span>
+    <ul>
+      <li>backend・frontend の <code>npm test</code> がすべて passed になる</li>
+      <li>ブラウザで追加・一覧・完了切り替え・編集・削除・絞り込みが動く</li>
+      <li>再読み込みしてもデータが残る</li>
+      <li>空のタイトルや101文字以上のタイトルには、わかりやすいメッセージが出る</li>
+      <li>両方のプロジェクトで型チェックが通る</li>
+    </ul>
+    <p>ここまでで、ローカルで動くyarukotoが完成です。次の章で、インターネットに公開します。</p>
+  </aside>
+  <div class="done-row"><label class="done-toggle"><input type="checkbox" id="done-ch8" data-ch="ch8">この章を完了にする</label></div>
+</section>
+
+<!-- ============ CH9 ============ -->
+<section class="chapter" id="ch9">
+  <div class="ch-head">
+    <div class="ch-meta"><span class="ch-num">CHAPTER 09</span><span>目安 95分</span></div>
+    <h2>Cloudflareで公開する</h2>
+  </div>
+  <div class="goal">
+    <h3>この章のゴール</h3>
+    <ul>
+      <li>yarukotoを Cloudflare Workers で公開し、インターネットからアクセスできるようにする</li>
+      <li>公開のためにコードを作り替えても、テストで壊れていないことを確かめる</li>
+      <li>テストが通らないと公開できない仕組みにする</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h3>本番の構成</h3>
+    <p>画面（Reactのビルド結果）とAPI（Hono）を<strong>1つのWorker</strong>にまとめて公開します。データベースは、PostgreSQLを提供している外部サービス（この章ではNeon）に置き、Cloudflareの <strong>Hyperdrive</strong> を通して接続します。</p>
+    <div class="arch" role="img" aria-label="Cloudflare Workerが画面とAPIを配信し、APIはHyperdrive経由でNeonのPostgreSQLに接続する">
+      <div class="node be">
+        <span class="role">CLOUDFLARE WORKERS</span>
+        <span class="name">1つのWorker</span>
+        <span class="detail"><code>/</code> は React の画面（静的アセット）、<code>/api/*</code> は Hono が処理する。</span>
+        <span class="port">yarukoto.xxxx.workers.dev</span>
+      </div>
+      <div class="link"><span>接続</span><span class="arrow">→</span><span>pg</span></div>
+      <div class="node">
+        <span class="role">CLOUDFLARE</span>
+        <span class="name">Hyperdrive</span>
+        <span class="detail">DB接続をまとめて使い回し、通信を速くする仕組み。</span>
+      </div>
+      <div class="link"><span>SQL</span><span class="arrow">→</span><span>TLS</span></div>
+      <div class="node db">
+        <span class="role">DATABASE</span>
+        <span class="name">PostgreSQL（Neon）</span>
+        <span class="detail">クラウド上のPostgreSQL。Supabaseなどでも可。</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>項目</th><th>ローカル（第1〜8章）</th><th>本番（この章）</th></tr></thead>
+        <tbody>
+          <tr><td>APIを動かす場所</td><td>Node.js（<code>src/index.ts</code>）</td><td>Cloudflare Workers（<code>src/worker.ts</code>）</td></tr>
+          <tr><td>画面の配信</td><td>Viteの開発サーバー</td><td>Workersの静的アセット</td></tr>
+          <tr><td><code>/api</code> の振り分け</td><td>Viteのプロキシ</td><td><code>run_worker_first</code> の設定</td></tr>
+          <tr><td>PostgreSQL</td><td>Macにインストールした18（Homebrew）</td><td>Neon ＋ Hyperdrive</td></tr>
+          <tr><td>接続情報</td><td><code>&#46;env</code></td><td>Hyperdriveのバインディング（<code>c&#46;env.HYPERDRIVE</code>）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <aside class="note warn">
+      <span class="note-label">公開する前に</span>
+      <ul>
+        <li>yarukotoにはログイン機能がないため、URLを知っている人なら誰でもTodoを追加・削除できます。練習用のデータだけを入れ、URLはむやみに共有しないでください。</li>
+        <li>CloudflareとNeonには無料で試せるプランがありますが、料金や制限は変わることがあります。各サービスの料金ページで確認してから使いましょう。</li>
+      </ul>
+    </aside>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <strong class="step-title">本番用のPostgreSQLを用意する</strong>
+      <p><a href="https://neon.com/" target="_blank" rel="noopener">Neon</a> でアカウントとプロジェクトを作り、接続文字列（<code>postgres://...</code> で始まる文字列）をコピーします。Hyperdriveで使うので、<strong>プーリングなし（直接接続）</strong>の文字列を選びます。末尾に <code>?sslmode=require</code> が付いていることも確認します。</p>
+      <aside class="note warn">
+        <span class="note-label">注意</span>
+        <p>接続文字列にはパスワードが含まれます。コードやGitには書かないでください。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">本番DBにテーブルを作る</strong>
+      <p>第4章で作ったマイグレーションを、Neonにも適用します。コマンドの前に <code>DATABASE_URL=...</code> を付けると、そのコマンドの実行中だけ接続先を切り替えられます（<code>db:migrate:test</code> と同じ仕組みです）。</p>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+DATABASE_URL="postgres://（Neonの接続文字列）" npm run db:migrate
+</script>
+      <p>Neonの管理画面（SQL Editor）で <code>SELECT * FROM todos;</code> を実行し、空のテーブルができていれば成功です。</p>
+    </li>
+    <li>
+      <strong class="step-title">DBを「外から渡す」形に作り替える</strong>
+      <p>ここがこの章でいちばん大事なところです。今のコードは「起動時にDB接続を1つ作り、全員で使い回す」作りです。Workersでは、リクエストごとにHyperdriveから接続を受け取る必要があります。そこで、<strong>アプリ本体はDBの作り方を知らず、入口（Node.js用・Workers用・テスト用）がDBを渡す</strong>形に分けます。</p>
+      <script type="text/plain" class="code" data-lang="text" data-file="backend/src/（変更後）">
+src/
+├── app.ts        # 変更：アプリを作る関数 createApp にする
+├── env.ts        # 新規：Honoで使う型
+├── index.ts      # 変更：ローカル（Node.js）用の入口
+├── worker.ts     # 新規：Cloudflare Workers 用の入口
+├── db/           # そのまま
+├── routes/
+│   └── todos.ts  # 変更：db を c.var.db から受け取る
+└── test/
+    └── testApp.ts # 新規：テスト用のアプリ
+</script>
+      <p>まず、Honoに「どんな値を持ち回るか」を型で教えます。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/env.ts">
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+
+export type AppEnv = {
+  // Cloudflare から渡される値（バインディング）
+  Bindings: {
+    HYPERDRIVE: { connectionString: string };
+  };
+  // ミドルウェアでセットして、ルートで使う値
+  Variables: {
+    db: NodePgDatabase;
+  };
+};
+</script>
+      <aside class="note ts">
+        <span class="note-label">TypeScriptのポイント</span>
+        <p><code>HYPERDRIVE</code> の型は、使う部分（<code>connectionString</code>）だけを自分で書いています。第6章で触れた構造的型付け（形が合えばOK）のおかげで、Cloudflareの型定義パッケージを入れなくても済みます。</p>
+      </aside>
+      <p>次に、アプリ本体を関数にします。DBをセットするミドルウェアを引数で受け取ります。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/app.ts">
+import { Hono, type MiddlewareHandler } from "hono";
+import { logger } from "hono/logger";
+import type { AppEnv } from "./env.js";
+import { todosRoute } from "./routes/todos.js";
+
+export function createApp(dbMiddleware: MiddlewareHandler<AppEnv>) {
+  const app = new Hono<AppEnv>();
+
+  app.use(logger());
+  // /api 以下のリクエストでは、ルートより先にDBを用意する
+  app.use("/api/*", dbMiddleware);
+
+  app.get("/api/health", (c) => c.json({ status: "ok" }));
+  app.route("/api/todos", todosRoute);
+
+  app.onError((err, c) => {
+    console.error(err);
+    return c.json({ message: "サーバーでエラーが発生しました" }, 500);
+  });
+
+  return app;
+}
+</script>
+      <p>ルートでは、<code>import</code> した <code>db</code> の代わりに <code>c.var.db</code> を使います（第8章のエラーメッセージ対応も含めた全体です）。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/routes/todos.ts">
+import { zValidator } from "@hono/zod-validator";
+import { desc, eq } from "drizzle-orm";
+import { Hono } from "hono";
+import { z } from "zod";
+import { todos } from "../db/schema.js";
+import type { AppEnv } from "../env.js";
+
+const createTodoSchema = z.object({
+  title: z.string().trim().min(1, "タイトルは必須です").max(100, "タイトルは100文字以内です"),
+});
+
+const updateTodoSchema = z
+  .object({
+    title: z.string().trim().min(1).max(100).optional(),
+    completed: z.boolean().optional(),
+  })
+  .refine((v) => v.title !== undefined || v.completed !== undefined, "更新する項目がありません");
+
+const idParamSchema = z.object({
+  id: z.coerce.number().int().positive(),
+});
+
+// <AppEnv> を付けると c.var.db に型が付く
+export const todosRoute = new Hono<AppEnv>()
+  .get("/", async (c) => {
+    const rows = await c.var.db.select().from(todos).orderBy(desc(todos.createdAt));
+    return c.json(rows);
+  })
+
+  .post(
+    "/",
+    zValidator("json", createTodoSchema, (result, c) => {
+      if (!result.success) {
+        const message = result.error.issues[0]?.message ?? "入力が正しくありません";
+        return c.json({ message }, 400);
+      }
+    }),
+    async (c) => {
+      const { title } = c.req.valid("json");
+      const [created] = await c.var.db.insert(todos).values({ title }).returning();
+      return c.json(created, 201);
+    },
+  )
+
+  .patch(
+    "/:id",
+    zValidator("param", idParamSchema),
+    zValidator("json", updateTodoSchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const input = c.req.valid("json");
+      const [updated] = await c.var.db
+        .update(todos)
+        .set(input)
+        .where(eq(todos.id, id))
+        .returning();
+      if (!updated) {
+        return c.json({ message: "Todoが見つかりません" }, 404);
+      }
+      return c.json(updated);
+    },
+  )
+
+  .delete("/:id", zValidator("param", idParamSchema), async (c) => {
+    const { id } = c.req.valid("param");
+    const [deleted] = await c.var.db.delete(todos).where(eq(todos.id, id)).returning();
+    if (!deleted) {
+      return c.json({ message: "Todoが見つかりません" }, 404);
+    }
+    return c.body(null, 204);
+  });
+</script>
+    </li>
+    <li>
+      <strong class="step-title">3つの入口を書く</strong>
+      <p>ローカル用の入口は、起動時に作った接続をセットするだけです。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/index.ts（ローカル用）">
+import { serve } from "@hono/node-server";
+import { createApp } from "./app.js";
+import { db } from "./db/index.js";
+
+const app = createApp(async (c, next) => {
+  c.set("db", db); // 起動時に作った接続を使い回す
+  await next();
+});
+
+serve({ fetch: app.fetch, port: 3000 }, (info) => {
+  console.log(`Server is running on http://localhost:${info.port}`);
+});
+</script>
+      <p>テスト用のアプリも同じ形です。<code>db</code> はテスト中、<code>vitest.config.ts</code> の設定によりテスト用DBにつながっています。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/test/testApp.ts">
+import { createApp } from "../app.js";
+import { db } from "../db/index.js";
+
+// テストで使うアプリ。テスト用DBの接続をセットする
+export const app = createApp(async (c, next) => {
+  c.set("db", db);
+  await next();
+});
+</script>
+      <p>Workers用の入口では、リクエストごとにHyperdriveの接続文字列で <code>Client</code> を作ります。これはCloudflare公式ドキュメントと同じやり方です。接続の使い回しはHyperdriveが担当します。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/worker.ts（Cloudflare用）">
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Client } from "pg";
+import { createApp } from "./app.js";
+
+const app = createApp(async (c, next) => {
+  const client = new Client({
+    connectionString: c{dot}env.HYPERDRIVE.connectionString,
+  });
+  await client.connect();
+  c.set("db", drizzle(client));
+  await next();
+});
+
+// Workers では serve() を呼ばず、アプリをそのまま書き出す
+export default app;
+</script>
+      <aside class="note java">
+        <span class="note-label">Javaで言うと</span>
+        <p>Springで、DB接続（<code>DataSource</code>）をクラスの中で <code>new</code> せずに外から注入（DI）するのと同じ考え方です。アプリ本体は「DBがどこから来たか」を知らないので、入口を差し替えるだけで、ローカル・テスト・本番のどこでも動きます。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>作り替えても壊れていないことを確かめる</strong>
+      <p><code>app.ts</code> から <code>app</code> がなくなったので、テストの読み込み先を <code>testApp.ts</code> に変えます。変えるのは2つのファイルの <code>import</code> の1行だけで、テストの中身はそのままです。</p>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/app.test.ts（import を変更）">
+import { app } from "./test/testApp.js";
+</script>
+      <script type="text/plain" class="code" data-lang="ts" data-file="backend/src/routes/todos.test.ts（import を変更）">
+import { app } from "../test/testApp.js";
+</script>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npm test && npm run typecheck   # 第8章までと同じテストが、すべて passed になればOK
+</script>
+      <aside class="note tip">
+        <span class="note-label">ここがポイント</span>
+        <p>動きを変えずにコードの形を整えることを<strong>リファクタリング</strong>と呼びます。今回は <code>app.ts</code> と <code>todos.ts</code> を大きく書き換えましたが、これまでに書いたテストがすべて通れば「画面から見た動きは変わっていない」と確かめられます。テストを書きながら進めてきた一番の成果が、ここで活きます。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">Wranglerを入れて設定を書く</strong>
+      <p><strong>Wrangler</strong> は、Cloudflare Workersの開発とデプロイに使う公式のCLIです。Hyperdriveには <code>pg</code> 8.16.3 以降が必要なので、念のため最新にしておきます。</p>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npm install -D wrangler
+npm install pg@latest
+</script>
+      <script type="text/plain" class="code" data-lang="json" data-file="backend/wrangler.jsonc">
+{
+  "name": "yarukoto",
+  "main": "./src/worker.ts",
+  // 作業する日付を入れる
+  "compatibility_date": "2026-11-29",
+  // DBドライバー（pg）を動かすために必要
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    // Reactのビルド結果を配信する
+    "directory": "../frontend/dist",
+    // 画面のURLを直接開いても index.html を返す
+    "not_found_handling": "single-page-application",
+    // /api/* だけは先に Worker（Hono）へ渡す
+    "run_worker_first": ["/api/*"]
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "（次の手順で作るHyperdriveのID）"
+    }
+  ]
+}
+</script>
+      <p><code>"binding": "HYPERDRIVE"</code> の名前が、<code>env.ts</code> の <code>HYPERDRIVE</code> と <code>worker.ts</code> の <code>c&#46;env.HYPERDRIVE</code> につながります。Wranglerが作る作業用フォルダもGitから外しておきます。</p>
+      <script type="text/plain" class="code" data-lang="text" data-file="yarukoto/.gitignore（追記）">
+.wrangler/
+</script>
+      <aside class="note tip">
+        <span class="note-label">ここがポイント</span>
+        <p><code>run_worker_first</code> は、ローカルで使ったViteのプロキシと同じ役割です。画面とAPIが同じURLにあるので、画面の <code>api.ts</code> は <code>/api/...</code> のまま、何も変えずに動きます。</p>
+      </aside>
+    </li>
+    <li>
+      <strong class="step-title">Cloudflareにログインし、Hyperdriveを作る</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npx wrangler login   # ブラウザが開くので、Cloudflareアカウントで許可する
+
+npx wrangler hyperdrive create yarukoto-hyperdrive \
+  --connection-string="postgres://（Neonの接続文字列）"
+</script>
+      <p>表示されたIDを、<code>wrangler.jsonc</code> の <code>"id"</code> に貼り付けます。IDはパスワードではないので、Gitに含めても問題ありません。</p>
+    </li>
+    <li>
+      <strong class="step-title"><span class="tag-test">テスト</span>テストが通ったときだけ公開する</strong>
+      <p><code>backend/package.json</code> に公開用のスクリプトを追加します。<code>&amp;&amp;</code> は「前のコマンドが成功したら次を実行する」という意味なので、どれか1つでもテストが失敗すると、公開まで進みません。</p>
+      <script type="text/plain" class="code" data-lang="json" data-file="backend/package.json（scripts に追加）">
+"deploy": "npm test && npm run typecheck && npm --prefix ../frontend test && npm --prefix ../frontend run build && wrangler deploy"
+</script>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npm run deploy
+# テスト → 型チェック → 画面のテスト → ビルド → 公開 の順に進み、
+# 最後に https://yarukoto.（あなたのサブドメイン）.workers.dev が表示される
+</script>
+      <p>表示されたURLをブラウザで開き、Todoの追加・完了・編集・削除ができれば公開成功です。</p>
+    </li>
+    <li>
+      <strong class="step-title">本番のログを見る</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（backend で実行）">
+npx wrangler tail   # 本番のリクエストとエラーがリアルタイムで流れる
+</script>
+    </li>
+    <li>
+      <strong class="step-title">コミットする</strong>
+      <script type="text/plain" class="code" data-lang="sh" data-file="ターミナル（yarukoto で実行）">
+git add .
+git commit -m "Cloudflare Workers で公開"
+</script>
+    </li>
+  </ol>
+
+  <div class="section">
+    <h3>デプロイでつまずいたら</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>症状</th><th>よくある原因</th><th>対処</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>npm run deploy</code> が途中で止まる</td>
+            <td>どれかのテストか型チェックが失敗している</td>
+            <td>表示されたエラーを読み、テストが通るように直してから、もう一度実行する</td>
+          </tr>
+          <tr>
+            <td>画面は出るが、<code>/api/todos</code> が画面のHTMLを返す</td>
+            <td><code>run_worker_first</code> が設定されていない</td>
+            <td><code>wrangler.jsonc</code> の <code>assets</code> に <code>"run_worker_first": ["/api/*"]</code> を入れて再デプロイ</td>
+          </tr>
+          <tr>
+            <td><code>/api/todos</code> が500になる</td>
+            <td>本番DBにテーブルがない、または接続文字列の誤り</td>
+            <td><code>npx wrangler tail</code> でエラーを見る。手順2のマイグレーションとHyperdriveの接続文字列を確認</td>
+          </tr>
+          <tr>
+            <td><code>c&#46;env.HYPERDRIVE</code> が <code>undefined</code></td>
+            <td><code>binding</code> の名前が違う</td>
+            <td><code>wrangler.jsonc</code> と <code>env.ts</code> の名前を <code>HYPERDRIVE</code> でそろえる</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small-muted">Workersの互換性の日付（<code>compatibility_date</code>）やフラグの扱いは更新されることがあります。うまくいかないときは、<a href="https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-drivers-and-libraries/drizzle-orm" target="_blank" rel="noopener">Hyperdrive + Drizzle の公式手順</a>を確認してください。</p>
+  </div>
+
+  <aside class="note check">
+    <span class="note-label">完成</span>
+    <ul>
+      <li><code>yarukoto.（サブドメイン）.workers.dev</code> でTodoの追加・完了・編集・削除・絞り込みができる</li>
+      <li>ページを再読み込みしてもデータが残っている（NeonのSQL Editorでも確認できる）</li>
+      <li>backend・frontend の <code>npm test</code> がすべて passed になる</li>
+      <li>ローカルの <code>npm run dev</code> も、今までどおり動く</li>
+    </ul>
+    <p>これでyarukotoの完成です。お疲れさまでした。</p>
+  </aside>
+  <div class="done-row"><label class="done-toggle"><input type="checkbox" id="done-ch9" data-ch="ch9">この章を完了にする</label></div>
+</section>
+
+<!-- ============ APPENDIX ============ -->
+<section class="chapter" id="appendix">
+  <div class="ch-head">
+    <div class="ch-meta"><span class="ch-num">APPENDIX</span><span>困ったときに</span></div>
+    <h2>トラブルシューティング</h2>
+  </div>
+
+  <div class="section">
+    <h3>開発中のエラー</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>症状・エラー</th><th>よくある原因</th><th>対処</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>ECONNREFUSED 127.0.0.1:5432</code></td>
+            <td>PostgreSQLが起動していない</td>
+            <td><code>brew services list</code> で確認し、<code>brew services start postgresql@18</code></td>
+          </tr>
+          <tr>
+            <td><code>psql: command not found</code></td>
+            <td>PATHが設定されていない（keg-only のため）</td>
+            <td>第2章の手順2でPATHを追記し、ターミナルを開き直す</td>
+          </tr>
+          <tr>
+            <td><code>role "yarukoto" does not exist</code></td>
+            <td>yarukoto用のユーザーを作っていない</td>
+            <td>第2章の手順4を実行する</td>
+          </tr>
+          <tr>
+            <td><code>password authentication failed</code></td>
+            <td><code>&#46;env</code> のパスワードとDBユーザーのパスワードが違う</td>
+            <td><code>psql postgres</code> で入り、<code>ALTER ROLE yarukoto WITH PASSWORD 'yarukoto_password';</code> を実行してそろえる</td>
+          </tr>
+          <tr>
+            <td><code>DATABASE_URL が設定されていません</code></td>
+            <td><code>&#46;env</code> の場所やファイル名が違う</td>
+            <td><code>backend/&#46;env</code> にあるか確認し、<code>backend</code> フォルダでコマンドを実行する</td>
+          </tr>
+          <tr>
+            <td><code>Cannot find module '.../db/index'</code></td>
+            <td>import のパスに <code>.js</code> がない</td>
+            <td>backend では <code>"./db/index.js"</code> のように <code>.js</code> を付ける</td>
+          </tr>
+          <tr>
+            <td><code>EADDRINUSE: address already in use :::3000</code></td>
+            <td>前に起動したサーバーが残っている</td>
+            <td>そのターミナルで Ctrl + C。見つからなければ <code>lsof -i :3000</code> でプロセスを調べて止める</td>
+          </tr>
+          <tr>
+            <td>画面で <code>/api/todos</code> が404や500になる</td>
+            <td>プロキシ設定が反映されていない、またはバックエンドが止まっている</td>
+            <td><code>vite.config.ts</code> を確認して frontend を再起動。backend が起動しているかも確認</td>
+          </tr>
+          <tr>
+            <td>CORSエラーが出る</td>
+            <td><code>http://localhost:3000/api/...</code> を直接 fetch している</td>
+            <td>画面からは <code>/api/...</code> と相対パスで呼び、Viteのプロキシを通す</td>
+          </tr>
+          <tr>
+            <td><code>tsx</code> やテストでは動くのに型エラーが出る</td>
+            <td><code>tsx</code> と Vitest は型チェックをしない</td>
+            <td><code>npm run typecheck</code> でエラー内容を読み、上から順に直す</td>
+          </tr>
+          <tr>
+            <td>stateを変えたのに画面が変わらない</td>
+            <td>配列やオブジェクトを直接書き換えている</td>
+            <td><code>map</code>・<code>filter</code>・スプレッド構文で新しい値を作って set する</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>テストのエラー</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>症状・エラー</th><th>よくある原因</th><th>対処</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>database "yarukoto_test" does not exist</code></td>
+            <td>テスト用DBを作っていない</td>
+            <td>第2章の手順4の <code>CREATE DATABASE yarukoto_test OWNER yarukoto;</code> を実行する</td>
+          </tr>
+          <tr>
+            <td>テストで <code>relation "todos" does not exist</code></td>
+            <td>テスト用DBにマイグレーションしていない</td>
+            <td><code>npm run db:migrate:test</code> を実行する。テーブル定義を変えたときも毎回必要</td>
+          </tr>
+          <tr>
+            <td>テストを実行したら、画面のTodoが消えた</td>
+            <td>テストが開発用DBにつながっている</td>
+            <td><code>vitest.config.ts</code> の <code>env</code> で、<code>DATABASE_URL</code> が <code>yarukoto_test</code> になっているか確認する</td>
+          </tr>
+          <tr>
+            <td>たまに失敗するテストがある</td>
+            <td>複数のテストファイルが同じDBを同時に触っている</td>
+            <td><code>vitest.config.ts</code> に <code>fileParallelism: false</code> があるか確認する</td>
+          </tr>
+          <tr>
+            <td><code>toBeInTheDocument is not a function</code></td>
+            <td>jest-dom が読み込まれていない</td>
+            <td><code>frontend/vitest.config.ts</code> の <code>setupFiles</code> と <code>src/test/setup.ts</code> を確認する</td>
+          </tr>
+          <tr>
+            <td><code>document is not defined</code></td>
+            <td>画面のテストが jsdom なしで動いている</td>
+            <td><code>frontend/vitest.config.ts</code> に <code>environment: "jsdom"</code> があるか確認する</td>
+          </tr>
+          <tr>
+            <td><code>Unable to find an element with the text: ...</code></td>
+            <td>探している文字や名前が、画面の表示と違う</td>
+            <td>エラーの下に表示されるHTMLを見て、実際の表示と見比べる</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>公式ドキュメント</h3>
+    <ul>
+      <li><a href="https://www.typescriptlang.org/docs/" target="_blank" rel="noopener">TypeScript</a>（Handbook で文法をまとめて確認できる）</li>
+      <li><a href="https://ja.react.dev/learn" target="_blank" rel="noopener">React</a>（日本語版）</li>
+      <li><a href="https://hono.dev/docs/getting-started/nodejs" target="_blank" rel="noopener">Hono（Node.js）</a></li>
+      <li><a href="https://hono.dev/docs/guides/testing" target="_blank" rel="noopener">Hono（テスト）</a></li>
+      <li><a href="https://orm.drizzle.team/docs/get-started/postgresql-new" target="_blank" rel="noopener">Drizzle ORM（PostgreSQL）</a></li>
+      <li><a href="https://zod.dev/" target="_blank" rel="noopener">Zod</a></li>
+      <li><a href="https://vite.dev/guide/" target="_blank" rel="noopener">Vite</a></li>
+      <li><a href="https://vitest.dev/guide/" target="_blank" rel="noopener">Vitest</a></li>
+      <li><a href="https://testing-library.com/docs/react-testing-library/intro/" target="_blank" rel="noopener">React Testing Library</a></li>
+      <li><a href="https://developers.cloudflare.com/workers/static-assets/routing/worker-script/" target="_blank" rel="noopener">Cloudflare Workers（静的アセットとWorkerの振り分け）</a></li>
+      <li><a href="https://developers.cloudflare.com/hyperdrive/configuration/connect-to-postgres" target="_blank" rel="noopener">Cloudflare Hyperdrive（PostgreSQLへの接続）</a></li>
+    </ul>
+    <p class="small-muted">ライブラリは更新が速いため、コマンドや設定が本教材と違う場合は公式ドキュメントを優先してください。</p>
+  </div>
+  <div class="done-row"><label class="done-toggle"><input type="checkbox" id="done-appendix" data-ch="appendix">確認した</label></div>
+</section>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  // ---- コードブロックの描画（簡易シンタックスハイライト付き） ----
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  var STR = "\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'";
+  var RULES = {
+    ts: new RegExp("(//[^\\n]*)|(" + STR + "|`(?:[^`\\\\]|\\\\.)*`)|\\b(import|from|export|const|let|function|return|async|await|type|if|else|throw|new|try|catch|switch|case|default|as|typeof)\\b", "g"),
+    json: new RegExp("(//[^\\n]*)|(\"(?:[^\"\\\\\\n]|\\\\.)*\")", "g"),
+    sh: new RegExp("(#[^\\n]*)|(" + STR + ")", "g"),
+    env: new RegExp("(#[^\\n]*)", "g"),
+    sql: new RegExp("(--[^\\n]*)|('(?:[^'\\n])*')|\\b(CREATE|ROLE|WITH|LOGIN|PASSWORD|DATABASE|OWNER|TABLE|INSERT|INTO|VALUES|SELECT|FROM|WHERE|UPDATE|SET|DELETE|DROP|ORDER|BY|DESC)\\b", "g"),
+    css: new RegExp("(/\\*[\\s\\S]*?\\*/)", "g"),
+    text: new RegExp("(#[^\\n]*)", "g")
+  };
+  RULES.tsx = RULES.ts;
+  function highlight(code, lang) {
+    var re = RULES[lang];
+    if (!re) return esc(code);
+    re.lastIndex = 0;
+    var out = "", last = 0, m;
+    while ((m = re.exec(code))) {
+      if (m[0] === "") { re.lastIndex++; continue; }
+      out += esc(code.slice(last, m.index));
+      var cls = m[1] !== undefined ? "c" : (m[2] !== undefined ? "s" : "k");
+      out += '<span class="t-' + cls + '">' + esc(m[0]) + "</span>";
+      last = m.index + m[0].length;
+    }
+    return out + esc(code.slice(last));
+  }
+  function copyText(text, btn) {
+    function done(label) {
+      btn.textContent = label;
+      setTimeout(function () { btn.textContent = "コピー"; }, 1600);
+    }
+    function fallback() {
+      var code = btn.closest(".code").querySelector("code");
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      done("選択しました（⌘C でコピー）");
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () { done("コピーしました"); }, fallback);
+    } catch (e) { fallback(); }
+  }
+  // {dot} は描画時に "." へ戻す（ドットで始まるファイル名などの表記用）
+  function restore(s) { return s.replace(/\{dot\}/g, "."); }
+
+  document.querySelectorAll('script.code[type="text/plain"]').forEach(function (s) {
+    var raw = restore(s.textContent.replace(/^\n/, "").replace(/\s+$/, ""));
+    var lang = s.dataset.lang || "text";
+    var fig = document.createElement("figure");
+    fig.className = "code";
+    var head = document.createElement("div");
+    head.className = "code-head";
+    var file = document.createElement("span");
+    file.className = "file";
+    file.textContent = restore(s.dataset.file || lang);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "コピー";
+    btn.addEventListener("click", function () { copyText(raw, btn); });
+    head.appendChild(file);
+    head.appendChild(btn);
+    var pre = document.createElement("pre");
+    var code = document.createElement("code");
+    code.innerHTML = highlight(raw, lang);
+    pre.appendChild(code);
+    fig.appendChild(head);
+    fig.appendChild(pre);
+    s.replaceWith(fig);
+  });
+
+  // ---- 進捗（このブラウザにだけ保存） ----
+  var KEY = "yarukoto-handson-progress-v2";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  var boxes = Array.prototype.slice.call(document.querySelectorAll(".done-toggle input"));
+  var total = boxes.length;
+  function render() {
+    var count = 0;
+    boxes.forEach(function (b) {
+      var on = !!state[b.dataset.ch];
+      b.checked = on;
+      if (on) count++;
+      var link = document.querySelector('.toc a[data-ch="' + b.dataset.ch + '"]');
+      if (link) link.classList.toggle("is-done", on);
+    });
+    document.getElementById("progress-fill").style.width = (count / total * 100) + "%";
+    document.getElementById("progress-text").textContent = count + " / " + total + " 完了";
+  }
+  boxes.forEach(function (b) {
+    b.addEventListener("change", function () {
+      state[b.dataset.ch] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      render();
+    });
+  });
+  render();
+
+  // ---- 今読んでいる章を目次で強調する ----
+  var toc = document.querySelector(".toc");
+  var sections = Array.prototype.slice.call(document.querySelectorAll("main > .chapter"));
+  var tocLinks = {};
+  Array.prototype.forEach.call(document.querySelectorAll(".toc a[data-ch]"), function (a) {
+    tocLinks[a.dataset.ch] = a;
+  });
+  var currentId = null;
+  var ticking = false;
+
+  function findCurrent() {
+    // 画面の上から3割の線を越えた、いちばん下の章を「今の章」とする
+    var line = window.innerHeight * 0.3;
+    var id = sections[0].id;
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].getBoundingClientRect().top <= line) id = sections[i].id;
+      else break;
+    }
+    // ページの最後まで来たら、最後の章にする
+    var doc = document.documentElement;
+    if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) {
+      id = sections[sections.length - 1].id;
+    }
+    return id;
+  }
+
+  function keepLinkVisible(link) {
+    // 目次が画面の横に固定されているときだけ、目次の中をスクロールして見える位置にする
+    if (getComputedStyle(toc).position !== "sticky") return;
+    var top = link.offsetTop;
+    var bottom = top + link.offsetHeight;
+    if (top < toc.scrollTop + 8) {
+      toc.scrollTop = Math.max(0, top - 8);
+    } else if (bottom > toc.scrollTop + toc.clientHeight - 8) {
+      toc.scrollTop = bottom - toc.clientHeight + 8;
+    }
+  }
+
+  function updateCurrent() {
+    ticking = false;
+    var id = findCurrent();
+    if (id === currentId) return;
+    if (currentId && tocLinks[currentId]) {
+      tocLinks[currentId].classList.remove("is-current");
+      tocLinks[currentId].removeAttribute("aria-current");
+    }
+    currentId = id;
+    var link = tocLinks[id];
+    if (link) {
+      link.classList.add("is-current");
+      link.setAttribute("aria-current", "location");
+      keepLinkVisible(link);
+    }
+  }
+
+  function requestUpdate() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(updateCurrent);
+  }
+
+  window.addEventListener("scroll", requestUpdate, { passive: true });
+  window.addEventListener("resize", requestUpdate);
+  updateCurrent();
+})();
+</script>
