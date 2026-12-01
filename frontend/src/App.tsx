@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./App.css";
 import { TodoForm } from "./components/TodoForm";
 import { TodoItem } from "./components/TodoItem";
 import type { Todo } from "./types";
