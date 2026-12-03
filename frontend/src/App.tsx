@@ -60,6 +60,15 @@ export default function App() {
     }
   };
 
+  const handleRename = async (id: number, title: string) => {
+    try {
+      const updated = await api.update(id, { title });
+      setTodos((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    } catch (e) {
+      showError(e);
+    }
+  };
+
   const visibleTodos = filterTodos(todos, filter);
   const activeCount = countActive(todos);
 
@@ -97,6 +106,7 @@ export default function App() {
               todo={todo}
               onToggle={handleToggle}
               onDelete={handleDelete}
+              onRename={handleRename}
             />
           ))}
         </ul>
