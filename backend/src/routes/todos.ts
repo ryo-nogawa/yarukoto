@@ -38,11 +38,21 @@ export const todosRoute = new Hono()
   })
 
   // 作成
-  .post("/", zValidator("json", createTodoSchema), async (c) => {
-    const { title } = c.req.valid("json");
-    const [created] = await db.insert(todos).values({ title }).returning();
-    return c.json(created, 201);
-  })
+  .post(
+    "/",
+    zValidator("json", createTodoSchema, (result, c) => {
+      if (!result.success) {
+        const message =
+          result.error.issues[0]?.message ?? "入力が正しくありません";
+        return c.json({ message }, 400);
+      }
+    }),
+    async (c) => {
+      const { title } = c.req.valid("json");
+      const [created] = await db.insert(todos).values({ title }).returning();
+      return c.json(created, 201);
+    },
+  )
 
   // 更新
   .patch(

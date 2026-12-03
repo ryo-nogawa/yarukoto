@@ -42,13 +42,14 @@ describe("POST /api/todos", () => {
     expect(created.title).toBe("本を読む");
   });
 
-  it("タイトルが空なら400を返す", async () => {
+  it("タイトルが空なら400と理由を返す", async () => {
     const res = await app.request(
       "/api/todos",
       jsonRequest("POST", { title: "" }),
     );
 
     expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ message: "タイトルは必須です" });
   });
 });
 
